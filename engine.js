@@ -179,16 +179,17 @@
     const domi = accords[0];
     const name = pick(domi.def.adjs, 3) + ' ' + domi.def.noun + ' No.' + (seed % 99 + 1);
 
-    // 지표
-    const structScore = Math.min(4, Math.floor((f.defs * 1.4 + f.classes * 2) / 2));
+    // 지표 — v1.4(2군): 실행형 코드(출력·제어문 존재)는 기본 1단부터, 함수화가 단계를 올린다(최하단 몰림 해소)
+    const runnable = (f.prints + f.fors + f.whiles + f.ifs) > 0 ? 1 : 0;
+    const structScore = Math.min(4, runnable + Math.floor((f.defs * 1.4 + f.classes * 2) / 2));
     const longevity = { level: structScore, label: NOTES.LONGEVITY[structScore] };
     const sil = NOTES.SILLAGE.find(s => f.globals <= s.max);
     const sillage = fill(sil.label, f.globals);
-    const tpo = raw.smoky.score > 0 ? '새벽의 몰입 코딩' : pick(NOTES.TPO, 11);
+    const tpo = raw.smoky.score > 0 ? '새벽의 몰입 코딩' : pick(NOTES.TPO, 11);   // '새벽…'은 스모키 전용(풀에서 제거)
 
-    // 조향사의 상상 (값 0인 교육적 노트 최대 2)
-    const imagine = ['floral', 'woody', 'amber'].filter(k => raw[k].score === 0)
-      .slice(0, 2).map(k => NOTES.IMAGINE[k]);
+    // 조향사의 상상 — v1.4(2군): 매번 나오면 체감상 지적이 된다 → 시드 기준 절반의 코드에만, 1개만
+    const cand = ['floral', 'woody', 'amber'].filter(k => raw[k].score === 0);
+    const imagine = (cand.length && seed % 2 === 0) ? [NOTES.IMAGINE[cand[seed % cand.length]]] : [];
 
     // 병: 상위 2색 + 채움 비율
     const top2 = accords.slice(0, 2);

@@ -107,11 +107,22 @@ console.log('[v1.3 코드 리뷰 반영 회귀]');
   t('문자열 안 np. → 알데하이드 미검출', !ps.accords.some(a => a.key === 'aldehyde'));
 }
 
+console.log('[v1.4 — 2군 반영 회귀]');
+{
+  const p1 = EDC.compose(S_PRINT, NOTES);
+  t('실행형 코드 지속력 ≥1단(최하단 몰림 해소)', p1.longevity.level >= 1, String(p1.longevity.level));
+  const all = [S_PRINT, S_RECUR, S_GLOBAL, S_NEST, S_COMMENT, S_COMP].map(s => EDC.compose(s, NOTES));
+  t('조향사의 상상 최대 1개(시드 절반만)', all.every(p => p.imagine.length <= 1));
+  t('TPO 풀에서 새벽 제거(스모키 전용)', !NOTES.TPO.includes('새벽의 몰입 코딩'));
+  const smoky = EDC.compose('while True:\n    print("불꽃")', NOTES);
+  t('스모키 코드 → TPO 새벽의 몰입 코딩', smoky.tpo === '새벽의 몰입 코딩');
+}
+
 console.log('[톤 규칙 — 잔소리 금칙어 스캔 (SPEC §4)]');
 {
   const dict = JSON.stringify(NOTES);
-  const banned = /(하세요|하십시오|해라|해야 한다|나쁘|잘못|틀렸|금지|문제다|문제가 있|점수|등급)/;
-  t('사전 전체에 금칙어 없음', !banned.test(dict), (dict.match(banned) || [])[0]);
+  const banned = /(하세요|하십시오|해라|해야 한다|나쁘|잘못|틀렸|금지|문제다|문제가 있|점수|등급|어야|아야 한)/;   // v1.4: '~어야' 당위 표현 우회 차단
+  t('사전 전체에 금칙어 없음(당위 표현 포함)', !banned.test(dict), (dict.match(banned) || [])[0]);
 }
 
 console.log('─'.repeat(40));

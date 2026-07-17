@@ -362,12 +362,20 @@ function copyText(){
     '지속력: '+p.longevity.label+' / 잔향: '+p.sillage,'추천: '+p.tpo];
   return lines.join('\n');
 }
+/* v1.4(2군): execCommand 폴백 — file://·구형 환경에서도 복사 동작 */
+function fallbackCopy(t){
+  const ta=document.createElement('textarea');
+  ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove(); return ok;
+}
 $('#btnCopy').addEventListener('click',function(){
   const t=copyText(); if(!t) return;
-  const done=ok=>{ this.textContent=ok?'✅ 복사됨! 친구의 향과 비교해 보세요':'❌ 복사 실패';
+  const done=ok=>{ this.textContent=ok?'✅ 복사됨! 친구의 향과 비교해 보세요':'❌ 복사 실패 — 직접 드래그해 주세요';
     setTimeout(()=>this.textContent='📋 시향 노트 복사',2200); };
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));
-  else done(false);
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>done(true),()=>done(fallbackCopy(t)));
+  else done(fallbackCopy(t));
 });
 window.EDC_APP={brew,copyText};   // 프로브용
 })();
