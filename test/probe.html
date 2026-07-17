@@ -29,6 +29,11 @@ document.getElementById('f').onload=async()=>{
   log('콜론 자동 들여쓰기: '+(ta.value==='if x:\n    '));
   ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
   log('Tab=공백 4칸: '+(ta.value==='if x:\n        '));
+  // v1.3 리뷰 반영: Esc 직후 Tab은 삽입하지 않음(키보드 트랩 탈출 경로)
+  ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  const bypassBefore=ta.value;
+  ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
+  log('Esc 후 Tab=트랩 탈출(삽입 없음): '+(ta.value===bypassBefore));
   log('DONE');
  }catch(e){ log('ERR '+e.message); }
 };

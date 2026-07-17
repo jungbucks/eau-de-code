@@ -33,7 +33,9 @@
       avgLineLen: 0, recursions: 0,
       libImports: 0, libCalls: 0, dsOps: 0,   // v1.2: 라이브러리(알데하이드)·자료구조 조작(인센스)
     };
-    const LIBS = /\b(numpy|pandas|matplotlib|seaborn|sklearn|scipy|requests|pygame|turtle|tkinter|csv|json)\b/;
+    // 리뷰 반영(v1.3): csv·json은 표준 모듈 — 고가중 LIBS에서 제외(표준 모듈 경로의 은은한 가중만 받는다)
+    const LIBS = /\b(numpy|pandas|matplotlib|seaborn|sklearn|scipy|requests|pygame|turtle|tkinter)\b/;
+    let inDoc = false;   // 리뷰 반영(v1.3): 여러 줄 docstring 블록 추적
     let lenSum = 0;
     for (const raw of lines) {
       const line = raw.replace(/\t/g, '    ');
@@ -59,16 +61,22 @@
       if (/^\s*global\s/.test(line)) f.globals++;
       if (/\beval\s*\(|\bexec\s*\(/.test(line)) f.danger++;
       if (/^\s*(import|from)\s/.test(line)) { f.imports++; if (LIBS.test(line)) f.libImports++; }
-      if (/\b(np|pd|plt|sns)\s*\./.test(line)) f.libCalls++;
-      if (/\.(append|pop|insert|popleft|appendleft|enqueue|dequeue)\s*\(|\bdeque\s*\(/.test(line)) f.dsOps++;
+      // 리뷰 반영(v1.3): 라이브러리·자료구조 검출은 문자열·주석을 벗겨낸 코드 부분에서만 (print("np.array 설명") 오검출 방지)
+      const codeOnly = line.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""').replace(/#.*$/, '');
+      if (/\b(np|pd|plt|sns)\s*\./.test(codeOnly)) f.libCalls++;
+      if (/\.(append|pop|insert|popleft|appendleft|enqueue|dequeue)\s*\(|\bdeque\s*\(/.test(codeOnly)) f.dsOps++;
       if (/\binput\s*\(/.test(line)) f.inputs++;
       if (/\blambda\b/.test(line)) f.lambdas++;
       const asg = line.match(/^\s*([A-Za-z_]\w*)\s*=[^=]/);
       if (asg) { f.assigns++; if (asg[1].length === 1) f.shortAssigns++; }
       // v1.1: 구르망은 "따옴표 안" 한글·이모지만 — 주석·일기가 구르망으로 오검출되던 것 수정
+      // 리뷰 반영(v1.3): 여러 줄 docstring 블록 내부 줄도 문자열로 취급(교과서식 """설명""" 한글 검출)
+      const triples = (line.match(/"""|'''/g) || []).length;
+      const inStringy = inDoc || triples > 0;
       const strs = line.match(/(["'])(?:\\.|(?!\1).)*\1/g) || [];
-      if (strs.some(s => /[가-힣]/.test(s))) f.korean++;
-      if (strs.some(s => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s))) f.emoji++;
+      if (inStringy ? /[가-힣]/.test(line) : strs.some(s => /[가-힣]/.test(s))) f.korean++;
+      if (inStringy ? /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(line) : strs.some(s => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s))) f.emoji++;
+      if (triples % 2 === 1) inDoc = !inDoc;
     }
     f.avgLineLen = f.nonEmpty ? lenSum / f.nonEmpty : 0;
     // 재귀: def 이름이 (자신의 정의 줄 밖에서) 호출 형태로 재등장하면 재귀로 간주(근사)
@@ -96,7 +104,8 @@
       floral:   { score: clamp(((f.comments + f.docstrings * 2) / per) * 300), n: f.comments + f.docstrings },
       gourmand: { score: clamp(f.korean * 22 + f.emoji * 30), n: f.korean + f.emoji },
       // v1.2: 알데하이드 — 라이브러리는 "미리 조향된 합성 원료"(numpy·pandas 등은 진하게, 표준 모듈은 은은하게)
-      aldehyde: { score: clamp(f.libImports * 38 + f.libCalls * 8 + (f.imports - f.libImports) * 12), n: f.imports },
+      // 리뷰 반영(v1.3): n = "라이브러리의 손길"(import+호출) — import 없는 np. 호출 조각도 향이 소멸하지 않도록
+      aldehyde: { score: clamp(f.libImports * 38 + f.libCalls * 8 + (f.imports - f.libImports) * 12), n: f.imports + f.libCalls },
       woody:    { score: clamp(f.defs * 22 + f.classes * 28 + f.returns * 5), n: f.defs },
       spicy:    { score: clamp(Math.max(0, f.maxIndent - 1) * 26), n: f.maxIndent },
       // v1.1: 허브 신설 — 제어문(반복·조건)의 향. 파일럿에서 for/if가 무향이던 설계 구멍 해소
@@ -125,10 +134,14 @@
     const pick = (arr, salt) => arr[(seed + salt) % arr.length];
     const raw = scoreAccords(f);
     // v1.1: n=0 가드 — 수치가 0인 향은 존재하지 않는 향이다 ("반복 0개의 파도 소리" 방지)
-    const accords = NOTES.ACCORDS.map(a => ({
-      key: a.key, name: a.name, layer: a.layer, color: a.color,
-      score: raw[a.key].n > 0 ? raw[a.key].score : 0, n: raw[a.key].n, def: a,
-    })).sort((x, y) => y.score - x.score);
+    // 리뷰 반영(v1.3): notes.js에만 있는 새 어코드(교사 확장)는 크래시 대신 무향으로 안전 무시
+    const accords = NOTES.ACCORDS.map(a => {
+      const r = raw[a.key] || { score: 0, n: 0 };
+      return {
+        key: a.key, name: a.name, layer: a.layer, color: a.color,
+        score: r.n > 0 ? r.score : 0, n: r.n, def: a,
+      };
+    }).sort((x, y) => y.score - x.score);
 
     // v1.1: 파이썬 원료가 전혀 감지되지 않는 텍스트 → 무향 처리 (일기가 구르망이 되던 것 수정)
     if (!accords[0].score) {

@@ -85,6 +85,28 @@ console.log('[v1.2 — 라이브러리(알데하이드)·자료구조(인센스)
   t('교실 명칭 = 컴퓨터실(정보실 아님)', dict.includes('컴퓨터실') && !dict.includes('정보실'));
 }
 
+console.log('[v1.3 코드 리뷰 반영 회귀]');
+{
+  const N2 = JSON.parse(JSON.stringify(NOTES));
+  N2.ACCORDS.push({ key: 'mint', name: '민트', layer: 'top', color: '#0f0', noun: '민트', adjs: ['시원한'], sage: 'x', frags: ['a', 'b', 'c'] });
+  let crashed = false, res = null;
+  try { res = EDC.compose(S_PRINT, N2); } catch (e) { crashed = true; }
+  t('notes.js 새 어코드 추가 → 크래시 없이 무향 무시', !crashed && res && !res.accords.some(a => a.key === 'mint'));
+
+  const pj = EDC.compose('import json\nprint(1)', NOTES);
+  const ald = pj.accords.find(a => a.key === 'aldehyde');
+  t('import json(표준) → 알데하이드 은은(≤15)', !!ald && ald.score <= 15, ald && String(ald.score));
+
+  const pn = EDC.compose('data = np.array([1,2])\nprint(np.mean(data))', NOTES);
+  t('import 없는 np. 호출 → 알데하이드 생존(n>0)', pn.accords.some(a => a.key === 'aldehyde'));
+
+  const pd = EDC.compose('def f():\n    """평균을 구하는\n    함수다"""\n    return 1\nprint(f())', NOTES);
+  t('여러 줄 docstring 한글 → 구르망 검출', pd.accords.some(a => a.key === 'gourmand'));
+
+  const ps = EDC.compose('print("np.array는 배열을 만든다")\nprint("설명 중")', NOTES);
+  t('문자열 안 np. → 알데하이드 미검출', !ps.accords.some(a => a.key === 'aldehyde'));
+}
+
 console.log('[톤 규칙 — 잔소리 금칙어 스캔 (SPEC §4)]');
 {
   const dict = JSON.stringify(NOTES);

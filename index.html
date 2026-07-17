@@ -57,6 +57,7 @@ textarea{
   font-family:var(--mono); font-size:14.5px; line-height:1.75; padding:14px 16px;
 }
 textarea:focus{outline:2px solid var(--amber);border-color:transparent}
+.editor-hint{font-size:12.5px;color:var(--muted);margin-top:8px;letter-spacing:.02em}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .btn{
   font-family:var(--sans); font-size:15.5px; font-weight:700; cursor:pointer;
@@ -156,7 +157,8 @@ footer .rule{margin:0 auto 16px}
 
 <section class="atelier">
   <div class="atelier-label">Raw Material — Python</div>
-  <textarea id="code" spellcheck="false" placeholder="# 여기에 파이썬 코드를 붙여넣으세요&#10;def hello():&#10;    print(&quot;안녕, 조향소!&quot;)"></textarea>
+  <textarea id="code" spellcheck="false" aria-describedby="editorHint" placeholder="# 여기에 파이썬 코드를 붙여넣으세요&#10;def hello():&#10;    print(&quot;안녕, 조향소!&quot;)"></textarea>
+  <p class="editor-hint" id="editorHint">Tab = 들여쓰기 4칸 · 콜론(:) 뒤 Enter = 자동 들여쓰기 · 키보드로 다음 요소로 가려면 Esc 누른 뒤 Tab</p>
   <div class="btn-row">
     <button class="btn" id="btnBrew">🧪 조향하기</button>
     <button class="btn ghost" data-ex="0">예시: 수줍은 첫 코드</button>
@@ -314,16 +316,30 @@ function brew(){
     : '';
   $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
-/* v1.2 미니 에디터: Enter=이전 줄 들여쓰기 유지(+콜론 뒤엔 4칸 추가), Tab=공백 4칸 */
+/* v1.2 미니 에디터 (v1.3 리뷰 반영):
+   - 삽입은 execCommand('insertText')로 → 브라우저 undo(Ctrl+Z) 보존 (value 직접 대입 금지)
+   - Tab=공백 4칸이되, Esc 직후의 Tab은 그대로 통과 → 키보드 트랩(WCAG 2.1.2) 탈출 경로 */
+function insertAtCursor(ta,text){
+  ta.focus();
+  let ok=false;
+  try{ ok=document.execCommand('insertText',false,text); }catch(err){}
+  if(!ok){ // 폴백(undo 미보존이지만 동작은 유지)
+    const s=ta.selectionStart, ep=ta.selectionEnd;
+    ta.value=ta.value.slice(0,s)+text+ta.value.slice(ep);
+    ta.selectionStart=ta.selectionEnd=s+text.length;
+  }
+}
+let tabBypass=false;
 $('#code').addEventListener('keydown',function(e){
   const ta=this;
+  if(e.key==='Escape'){ tabBypass=true; return; }   // 다음 Tab 1회는 포커스 이동 허용
   if(e.key==='Tab'){
+    if(tabBypass){ tabBypass=false; return; }
     e.preventDefault();
-    const s=ta.selectionStart, ep=ta.selectionEnd;
-    ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(ep);
-    ta.selectionStart=ta.selectionEnd=s+4;
+    insertAtCursor(ta,'    ');
     return;
   }
+  tabBypass=false;
   if(e.key==='Enter'){
     const s=ta.selectionStart;
     const before=ta.value.slice(0,s);
@@ -331,8 +347,7 @@ $('#code').addEventListener('keydown',function(e){
     const indent=(line.match(/^ */)[0])+(/:\s*$/.test(line)?'    ':'');
     if(indent){
       e.preventDefault();
-      ta.value=before+'\n'+indent+ta.value.slice(ta.selectionEnd);
-      ta.selectionStart=ta.selectionEnd=s+1+indent.length;
+      insertAtCursor(ta,'\n'+indent);
     }
   }
 });
