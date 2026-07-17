@@ -1,0 +1,28 @@
+<!DOCTYPE html><meta charset="utf-8">
+<pre id="out">PENDING</pre>
+<iframe id="f" src="../index.html" style="width:900px;height:1400px"></iframe>
+<script>
+const out=[]; const log=m=>{out.push(m); document.getElementById('out').textContent=out.join('\n');};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.getElementById('f').onload=async()=>{
+ try{
+  const doc=document.getElementById('f').contentDocument;
+  const win=document.getElementById('f').contentWindow;
+  await sleep(200);
+  doc.querySelector('[data-ex="1"]').click();          // 재귀의 밤
+  await sleep(400);
+  log('결과 카드 표시: '+doc.getElementById('result').classList.contains('on'));
+  log('향수명 형식: '+/No\.\d+/.test(doc.getElementById('pName').textContent));
+  log('어코드 바 렌더: '+(doc.querySelectorAll('.fillbar').length>=3));
+  const muskChip=[...doc.querySelectorAll('.note-chip')].find(c=>c.textContent.includes('머스크'));
+  log('BASE 머스크 칩: '+!!muskChip);
+  muskChip.click(); await sleep(100);
+  const sl=doc.getElementById('sageLine');
+  log('조향사 노트(몰래 교육) 표시: '+(sl.classList.contains('show') && sl.textContent.includes('자기 자신을 부르는')));
+  log('시향 노트 복사 텍스트: '+(win.EDC_APP.copyText().includes('향수명')));
+  doc.getElementById('code').value=''; win.EDC_APP.brew(); await sleep(100);
+  log('빈 병 처리: '+doc.getElementById('pName').textContent.includes('비드'));
+  log('DONE');
+ }catch(e){ log('ERR '+e.message); }
+};
+</script>

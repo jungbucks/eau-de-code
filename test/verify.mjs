@@ -1,0 +1,65 @@
+/* verify.mjs — 오 드 코드 검산 (SPEC §6). `node test/verify.mjs` — 전부 PASS 아니면 배포 금지. */
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const EDC = require('../engine.js');
+const NOTES = require('../notes.js');
+
+let pass = 0, fail = 0;
+const t = (name, cond, extra = '') => {
+  if (cond) { pass++; console.log('  ✓ ' + name); }
+  else { fail++; console.log('  ✗ FAIL ' + name + (extra ? ' — ' + extra : '')); }
+};
+
+const S_PRINT = 'print("a")\nprint("b")\nprint("c")\nx = 1';
+const S_RECUR = 'def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n-1) + fib(n-2)\nprint(fib(8))';
+const S_GLOBAL = 'score = 0\ndef up():\n    global score\n    score += 1\nup()';
+const S_NEST = 'for i in range(3):\n    for j in range(3):\n        if i == j:\n            if i > 0:\n                print(i)';
+const S_COMMENT = '# 합계 구하기\n# 리스트를 준비한다\nnums = [1, 2, 3]\ntotal = sum(nums)  # 합계\nprint(total)';
+const S_COMP = 'nums = [1,2,3,4]\nsq = [n*n for n in nums]\nev = [n for n in nums if n%2==0]';
+
+console.log('[결정론]');
+{
+  const a = JSON.stringify(EDC.compose(S_RECUR, NOTES));
+  const b = JSON.stringify(EDC.compose(S_RECUR, NOTES));
+  t('같은 코드 = 같은 향수(JSON 일치)', a === b);
+  t('다른 코드 = 다른 이름', EDC.compose(S_PRINT, NOTES).name !== EDC.compose(S_RECUR, NOTES).name);
+}
+
+console.log('[매핑 방향]');
+{
+  const p1 = EDC.compose(S_PRINT, NOTES);
+  t('print 코드 → 시트러스 1위', p1.accords[0].key === 'citrus', p1.accords[0].key);
+  const p2 = EDC.compose(S_RECUR, NOTES);
+  t('재귀 코드 → 머스크 검출 + BASE 노트', p2.accords.some(a => a.key === 'musk') && p2.pyramid.base.some(n => n.key === 'musk'));
+  const p3 = EDC.compose(S_GLOBAL, NOTES);
+  t('global 코드 → 레더 검출', p3.accords.some(a => a.key === 'leather'));
+  t('잔향 문구에 전역 변수 수 반영', p3.sillage.includes('1개'), p3.sillage);
+  const p4 = EDC.compose(S_NEST, NOTES);
+  t('4단 중첩 → 스파이시 상위권', p4.accords.findIndex(a => a.key === 'spicy') <= 2, JSON.stringify(p4.accords.map(a => a.key)));
+  const p5 = EDC.compose(S_COMMENT, NOTES);
+  t('주석 코드 → 플로럴 검출', p5.accords.some(a => a.key === 'floral'));
+  const p6 = EDC.compose(S_COMP, NOTES);
+  t('컴프리헨션 → 아쿠아틱 검출', p6.accords.some(a => a.key === 'aquatic'));
+}
+
+console.log('[형식·안전]');
+{
+  const all = [S_PRINT, S_RECUR, S_GLOBAL, S_NEST, S_COMMENT, S_COMP].map(s => EDC.compose(s, NOTES));
+  t('어코드 전부 0~100', all.every(p => p.accords.every(a => a.score >= 0 && a.score <= 100)));
+  t('이름 형식 …No.N', all.every(p => /No\.\d+$/.test(p.name)));
+  t('평론·노트에 {n} 잔여 없음', all.every(p => !JSON.stringify(p).includes('{n}')));
+  t('피라미드 층당 최대 3', all.every(p => ['top','heart','base'].every(l => p.pyramid[l].length <= 3)));
+  t('빈 입력 → 빈 병(크래시 없음)', EDC.compose('', NOTES).empty === true && EDC.compose('   \n  ', NOTES).empty === true);
+  t('조향사의 상상 최대 2개', all.every(p => p.imagine.length <= 2));
+}
+
+console.log('[톤 규칙 — 잔소리 금칙어 스캔 (SPEC §4)]');
+{
+  const dict = JSON.stringify(NOTES);
+  const banned = /(하세요|하십시오|해라|해야 한다|나쁘|잘못|틀렸|금지|문제다|문제가 있|점수|등급)/;
+  t('사전 전체에 금칙어 없음', !banned.test(dict), (dict.match(banned) || [])[0]);
+}
+
+console.log('─'.repeat(40));
+if (fail) { console.log(`❌ ${fail}건 실패 / ${pass}건 통과 — 배포 금지`); process.exit(1); }
+console.log(`✅ ${pass}건 전부 통과 — 조향 엔진 검산 완료`);
