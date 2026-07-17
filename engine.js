@@ -31,7 +31,9 @@
       tryex: 0, globals: 0, danger: 0, imports: 0, inputs: 0, lambdas: 0,
       assigns: 0, shortAssigns: 0, maxIndent: 0, korean: 0, emoji: 0,
       avgLineLen: 0, recursions: 0,
+      libImports: 0, libCalls: 0, dsOps: 0,   // v1.2: 라이브러리(알데하이드)·자료구조 조작(인센스)
     };
+    const LIBS = /\b(numpy|pandas|matplotlib|seaborn|sklearn|scipy|requests|pygame|turtle|tkinter|csv|json)\b/;
     let lenSum = 0;
     for (const raw of lines) {
       const line = raw.replace(/\t/g, '    ');
@@ -56,7 +58,9 @@
       if (/^\s*(try\s*:|except\b)/.test(line)) f.tryex++;
       if (/^\s*global\s/.test(line)) f.globals++;
       if (/\beval\s*\(|\bexec\s*\(/.test(line)) f.danger++;
-      if (/^\s*(import|from)\s/.test(line)) f.imports++;
+      if (/^\s*(import|from)\s/.test(line)) { f.imports++; if (LIBS.test(line)) f.libImports++; }
+      if (/\b(np|pd|plt|sns)\s*\./.test(line)) f.libCalls++;
+      if (/\.(append|pop|insert|popleft|appendleft|enqueue|dequeue)\s*\(|\bdeque\s*\(/.test(line)) f.dsOps++;
       if (/\binput\s*\(/.test(line)) f.inputs++;
       if (/\blambda\b/.test(line)) f.lambdas++;
       const asg = line.match(/^\s*([A-Za-z_]\w*)\s*=[^=]/);
@@ -91,10 +95,14 @@
       green:    { score: (f.assigns && nameRatio > 0) ? clamp(nameRatio * 85 + (f.assigns >= 3 ? 15 : 5)) : 0, n: f.assigns - f.shortAssigns },
       floral:   { score: clamp(((f.comments + f.docstrings * 2) / per) * 300), n: f.comments + f.docstrings },
       gourmand: { score: clamp(f.korean * 22 + f.emoji * 30), n: f.korean + f.emoji },
+      // v1.2: 알데하이드 — 라이브러리는 "미리 조향된 합성 원료"(numpy·pandas 등은 진하게, 표준 모듈은 은은하게)
+      aldehyde: { score: clamp(f.libImports * 38 + f.libCalls * 8 + (f.imports - f.libImports) * 12), n: f.imports },
       woody:    { score: clamp(f.defs * 22 + f.classes * 28 + f.returns * 5), n: f.defs },
       spicy:    { score: clamp(Math.max(0, f.maxIndent - 1) * 26), n: f.maxIndent },
       // v1.1: 허브 신설 — 제어문(반복·조건)의 향. 파일럿에서 for/if가 무향이던 설계 구멍 해소
       herbal:   { score: clamp((f.fors + f.whiles) * 24 + f.ifs * 10), n: f.fors + f.whiles + f.ifs },
+      // v1.2: 인센스 — 스택·큐 등 자료구조 조작(append/pop/deque). 교과서 자료구조 단원의 향
+      incense:  { score: clamp(f.dsOps * 22), n: f.dsOps },
       // v1.1: 아쿠아틱은 컴프리헨션이 실재할 때만 — "짧은 줄" 보너스가 유령 향을 만들던 것 수정
       aquatic:  { score: f.comprehensions ? clamp(f.comprehensions * 30 + (f.avgLineLen <= 24 ? 12 : 0)) : 0, n: f.comprehensions },
       powdery:  { score: clamp(f.blankPct * 2.4), n: f.blankPct },

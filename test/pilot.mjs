@@ -55,6 +55,25 @@ def count_words(text):
 
 print(count_words(load("a.txt")))`,
 
+  '⑨ 교과서 numpy 예제': `import numpy as np
+
+scores = np.array([85, 90, 78, 92])
+print("평균:", np.mean(scores))
+print("표준편차:", np.std(scores))`,
+
+  '⑩ 교과서 스택(괄호 검사)': `def check(text):
+    stack = []
+    for ch in text:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            if len(stack) == 0:
+                return False
+            stack.pop()
+    return len(stack) == 0
+
+print(check("(3+(4*2))"))`,
+
   '⑧ 같은 과제 미세 변형(①에서 변수명만)': `# 성적 평균 구하기
 score_list = [85, 90, 78]
 hap = 0

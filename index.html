@@ -314,6 +314,28 @@ function brew(){
     : '';
   $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* v1.2 미니 에디터: Enter=이전 줄 들여쓰기 유지(+콜론 뒤엔 4칸 추가), Tab=공백 4칸 */
+$('#code').addEventListener('keydown',function(e){
+  const ta=this;
+  if(e.key==='Tab'){
+    e.preventDefault();
+    const s=ta.selectionStart, ep=ta.selectionEnd;
+    ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(ep);
+    ta.selectionStart=ta.selectionEnd=s+4;
+    return;
+  }
+  if(e.key==='Enter'){
+    const s=ta.selectionStart;
+    const before=ta.value.slice(0,s);
+    const line=before.slice(before.lastIndexOf('\n')+1);
+    const indent=(line.match(/^ */)[0])+(/:\s*$/.test(line)?'    ':'');
+    if(indent){
+      e.preventDefault();
+      ta.value=before+'\n'+indent+ta.value.slice(ta.selectionEnd);
+      ta.selectionStart=ta.selectionEnd=s+1+indent.length;
+    }
+  }
+});
 $('#btnBrew').addEventListener('click',brew);
 $('#btnAgain').addEventListener('click',()=>{ $('#code').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
 

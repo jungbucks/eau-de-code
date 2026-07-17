@@ -73,6 +73,18 @@ console.log('[v1.1 파일럿 회귀 — 유령 향·무향·허브·로테이션
     JSON.stringify(EDC.compose(S_PRINT, NOTES).emptyText) === JSON.stringify(EDC.compose(S_PRINT, NOTES).emptyText));
 }
 
+console.log('[v1.2 — 라이브러리(알데하이드)·자료구조(인센스)·교실 명칭]');
+{
+  const npCode = 'import numpy as np\nimport pandas as pd\ndata = np.array([1, 2, 3])\nprint(np.mean(data))';
+  const p1 = EDC.compose(npCode, NOTES);
+  t('numpy/pandas → 알데하이드 상위', p1.accords.findIndex(a => a.key === 'aldehyde') <= 1, JSON.stringify(p1.accords.map(a => a.key)));
+  const stackCode = 'stack = []\nstack.append(1)\nstack.append(2)\ntop = stack.pop()\nprint(top)';
+  const p2 = EDC.compose(stackCode, NOTES);
+  t('append/pop → 인센스 검출', p2.accords.some(a => a.key === 'incense'));
+  const dict = JSON.stringify(NOTES);
+  t('교실 명칭 = 컴퓨터실(정보실 아님)', dict.includes('컴퓨터실') && !dict.includes('정보실'));
+}
+
 console.log('[톤 규칙 — 잔소리 금칙어 스캔 (SPEC §4)]');
 {
   const dict = JSON.stringify(NOTES);
