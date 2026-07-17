@@ -53,6 +53,26 @@ console.log('[형식·안전]');
   t('조향사의 상상 최대 2개', all.every(p => p.imagine.length <= 2));
 }
 
+console.log('[v1.1 파일럿 회귀 — 유령 향·무향·허브·로테이션]');
+{
+  const p1 = EDC.compose(S_PRINT, NOTES);
+  t('컴프리헨션 없으면 아쿠아틱 0 (유령 향 제거)', !p1.accords.some(a => a.key === 'aquatic'));
+  const all = [S_PRINT, S_RECUR, S_GLOBAL, S_NEST, S_COMMENT, S_COMP].map(s => EDC.compose(s, NOTES));
+  t('피라미드 노트 전부 n≥1 ("0개의 파도 소리" 방지)', all.every(p =>
+    ['top','heart','base'].every(l => p.pyramid[l].every(nt => nt.n > 0))));
+  const loopCode = 'total = 0\nfor s in [1,2,3]:\n    total = total + s\nprint(total)';
+  const p2 = EDC.compose(loopCode, NOTES);
+  t('for 루프 → 허브 검출 (제어문 무향 구멍 해소)', p2.accords.some(a => a.key === 'herbal'));
+  const diary = '오늘은 정보 시간에 향수 사이트를 했다.\n재밌었다.\n내일은 뭐 하지.';
+  const p3 = EDC.compose(diary, NOTES);
+  t('비파이썬 텍스트 → 무향 처리(일기≠구르망)', p3.unscented === true && p3.name.includes('수수께끼'));
+  const commentOnly = '# 리스트를 만든다\n# 더한다\nnums = [1, 2]\nprint(sum(nums))';
+  const p4 = EDC.compose(commentOnly, NOTES);
+  t('한글 주석은 구르망 아님(따옴표 안만)', !p4.accords.some(a => a.key === 'gourmand'));
+  t('빈 층 문장 로테이션(코드마다 다를 수 있고 같은 코드는 고정)',
+    JSON.stringify(EDC.compose(S_PRINT, NOTES).emptyText) === JSON.stringify(EDC.compose(S_PRINT, NOTES).emptyText));
+}
+
 console.log('[톤 규칙 — 잔소리 금칙어 스캔 (SPEC §4)]');
 {
   const dict = JSON.stringify(NOTES);

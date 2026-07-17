@@ -61,8 +61,10 @@
       if (/\blambda\b/.test(line)) f.lambdas++;
       const asg = line.match(/^\s*([A-Za-z_]\w*)\s*=[^=]/);
       if (asg) { f.assigns++; if (asg[1].length === 1) f.shortAssigns++; }
-      if (/[가-힣]/.test(line)) f.korean++;
-      if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(line)) f.emoji++;
+      // v1.1: 구르망은 "따옴표 안" 한글·이모지만 — 주석·일기가 구르망으로 오검출되던 것 수정
+      const strs = line.match(/(["'])(?:\\.|(?!\1).)*\1/g) || [];
+      if (strs.some(s => /[가-힣]/.test(s))) f.korean++;
+      if (strs.some(s => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s))) f.emoji++;
     }
     f.avgLineLen = f.nonEmpty ? lenSum / f.nonEmpty : 0;
     // 재귀: def 이름이 (자신의 정의 줄 밖에서) 호출 형태로 재등장하면 재귀로 간주(근사)
@@ -85,12 +87,16 @@
     const nameRatio = f.assigns ? 1 - f.shortAssigns / f.assigns : 0;
     return {
       citrus:   { score: clamp((f.prints / per) * 260 + f.fstr * 8), n: f.prints },
-      green:    { score: f.assigns ? clamp(nameRatio * 85 + (f.assigns >= 3 ? 15 : 5)) : 0, n: f.assigns - f.shortAssigns },
+      // v1.1: 이름 비율 0이면 그린 0 (n=0인데 향이 나던 것 수정)
+      green:    { score: (f.assigns && nameRatio > 0) ? clamp(nameRatio * 85 + (f.assigns >= 3 ? 15 : 5)) : 0, n: f.assigns - f.shortAssigns },
       floral:   { score: clamp(((f.comments + f.docstrings * 2) / per) * 300), n: f.comments + f.docstrings },
       gourmand: { score: clamp(f.korean * 22 + f.emoji * 30), n: f.korean + f.emoji },
       woody:    { score: clamp(f.defs * 22 + f.classes * 28 + f.returns * 5), n: f.defs },
       spicy:    { score: clamp(Math.max(0, f.maxIndent - 1) * 26), n: f.maxIndent },
-      aquatic:  { score: clamp(f.comprehensions * 30 + (f.avgLineLen > 0 && f.avgLineLen <= 24 ? 22 : 0)), n: f.comprehensions },
+      // v1.1: 허브 신설 — 제어문(반복·조건)의 향. 파일럿에서 for/if가 무향이던 설계 구멍 해소
+      herbal:   { score: clamp((f.fors + f.whiles) * 24 + f.ifs * 10), n: f.fors + f.whiles + f.ifs },
+      // v1.1: 아쿠아틱은 컴프리헨션이 실재할 때만 — "짧은 줄" 보너스가 유령 향을 만들던 것 수정
+      aquatic:  { score: f.comprehensions ? clamp(f.comprehensions * 30 + (f.avgLineLen <= 24 ? 12 : 0)) : 0, n: f.comprehensions },
       powdery:  { score: clamp(f.blankPct * 2.4), n: f.blankPct },
       musk:     { score: f.recursions ? clamp(62 + f.recursions * 12) : 0, n: f.recursions },
       leather:  { score: clamp(f.globals * 34), n: f.globals },
@@ -110,10 +116,20 @@
     const seed = hash(String(code));
     const pick = (arr, salt) => arr[(seed + salt) % arr.length];
     const raw = scoreAccords(f);
+    // v1.1: n=0 가드 — 수치가 0인 향은 존재하지 않는 향이다 ("반복 0개의 파도 소리" 방지)
     const accords = NOTES.ACCORDS.map(a => ({
       key: a.key, name: a.name, layer: a.layer, color: a.color,
-      score: raw[a.key].score, n: raw[a.key].n, def: a,
+      score: raw[a.key].n > 0 ? raw[a.key].score : 0, n: raw[a.key].n, def: a,
     })).sort((x, y) => y.score - x.score);
+
+    // v1.1: 파이썬 원료가 전혀 감지되지 않는 텍스트 → 무향 처리 (일기가 구르망이 되던 것 수정)
+    if (!accords[0].score) {
+      return {
+        empty: false, unscented: true, seed,
+        name: fill(NOTES.UNSCENTED.name, seed % 99 + 1),
+        review: NOTES.UNSCENTED.review,
+      };
+    }
 
     // 피라미드: 층별 상위 최대 3 (score>0)
     const pyramid = {};
@@ -124,10 +140,16 @@
           sage: fill(a.def.sage, a.n) }));
     }
 
+    // v1.1: 빈 층 문장은 3변형 시드 로테이션 — "잔향은 아직 백지" 도배 해소
+    const emptyText = {};
+    for (const layer of ['top', 'heart', 'base']) {
+      emptyText[layer] = pick(NOTES.EMPTY_LAYER[layer], layer.length);
+    }
+
     // 평론: 층별 지배 어코드 조각 (빈 층은 여백 문장)
     const review = ['top', 'heart', 'base'].map((layer, i) => {
       const lead = pyramid[layer][0];
-      if (!lead) return NOTES.EMPTY_LAYER[layer];
+      if (!lead) return emptyText[layer];
       const def = NOTES.ACCORDS.find(a => a.key === lead.key);
       return fill(pick(def.frags, i * 7), lead.n);
     }).join(' ');
@@ -155,7 +177,7 @@
     };
 
     return {
-      empty: false, seed, name, review, pyramid, bottle, tpo, longevity, sillage, imagine,
+      empty: false, seed, name, review, pyramid, emptyText, bottle, tpo, longevity, sillage, imagine,
       accords: accords.filter(a => a.score > 0).map(({ def, ...rest }) => rest),
       features: f,
     };

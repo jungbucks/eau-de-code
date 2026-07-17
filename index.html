@@ -271,7 +271,7 @@ function brew(){
   const p=EDC.compose(code,EDC_NOTES);
   last=p;
   $('#result').classList.add('on');
-  if(p.empty){
+  if(p.empty||p.unscented){
     $('#bottleBox').innerHTML=bottleSVG({c1:'#D8CCB4',c2:'#C9B8A8',fill:0});
     $('#pName').textContent=p.name;
     $('#pReview').textContent=p.review;
@@ -298,7 +298,7 @@ function brew(){
     const notes=p.pyramid[layer];
     const chips=notes.length?notes.map((nt,i)=>
       `<button class="note-chip" data-sage="${esc(nt.sage)}"><span class="dot" style="background:${nt.color}"></span>${esc(nt.name)}<small>${nt.strength}</small></button>`).join('')
-      :`<span class="pyr-empty">${esc(EDC_NOTES.EMPTY_LAYER[layer])}</span>`;
+      :`<span class="pyr-empty">${esc(p.emptyText[layer])}</span>`;
     return `<div class="pyr-layer"><span class="pyr-tag">${TAG[layer]}</span>${chips}</div>`;
   }).join('')+`<div class="sage-line" id="sageLine"></div>`;
   document.querySelectorAll('.note-chip').forEach(ch=>ch.addEventListener('click',()=>{
