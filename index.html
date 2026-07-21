@@ -11,13 +11,33 @@
    오 드 코드 — 다크 마호가니 카운터 위 아이보리 라벨지 (SPEC §5)
    포인트 색은 앰버 골드 단 하나. 연출은 병이 차오르는 순간 하나뿐.
    ========================================================== */
+
+/* 부크크 명조 (주)부크크, 상업용 무료 · 웹 임베딩 허용 · 수정 금지.
+   종이책 인쇄용 붓획 명조라 향수 라벨·평론의 고전적 결에 맞다.
+   fonts/에 woff2를 넣으면 활성, 없으면 아래 폴백(Noto Serif KR/바탕)이 받친다.
+   local()을 먼저 둬 시스템 설치분이 있으면 파일 없이도 잡힌다. 파일 안내는 fonts/README.md. */
+@font-face{
+  font-family:'Bookk Myungjo'; font-style:normal; font-weight:400; font-display:swap;
+  src:local('부크크명조'),local('Bookk Myungjo'),local('BookkMyungjo'),
+      url('fonts/BookkMyungjo.woff2') format('woff2'),
+      url('fonts/BookkMyungjo.ttf') format('truetype');
+}
+@font-face{
+  font-family:'Bookk Myungjo'; font-style:normal; font-weight:700; font-display:swap;
+  src:local('부크크명조 Bold'),local('Bookk Myungjo Bold'),local('BookkMyungjoBold'),
+      url('fonts/BookkMyungjoBold.woff2') format('woff2'),
+      url('fonts/BookkMyungjoBold.ttf') format('truetype');
+}
 :root{
   --counter:#1C1410; --counter2:#2A1E15;
   --label:#F5EFE2; --label2:#EDE4D0;
   --ink:#2B2118; --ink-soft:#5C4F40;
   --amber:#C98A2D; --amber-soft:#E8C87E;
   --muted:#A08B72; --line:#D8CCB4;
-  --serif:Georgia,'Times New Roman',Batang,'Noto Serif KR',serif;
+  /* 한글 평론·훅·제목 = 부크크 명조 우선. 라틴 문자는 글리프 폴백으로 Georgia가 받는다. */
+  --serif:'Bookk Myungjo',Georgia,'Noto Serif KR',Batang,'Times New Roman',serif;
+  /* 라틴 브랜드 로고 전용 — 향수 라벨의 고대비 세리프(Didot/Bodoni)를 시도, 없으면 Georgia */
+  --display:'Didot','Bodoni MT','Bookman Old Style',Georgia,serif;
   --sans:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
   --mono:'D2Coding','Cascadia Code',Consolas,monospace;
 }
@@ -33,7 +53,7 @@ body{
 /* ── 브랜드 (각인) ── */
 header{text-align:center;padding:54px 0 10px}
 .brand{
-  font-family:var(--serif); font-size:clamp(34px,7vw,52px); font-weight:400;
+  font-family:var(--display); font-size:clamp(34px,7vw,52px); font-weight:400;
   letter-spacing:.32em; text-indent:.32em; color:var(--label);
 }
 .brand .amber{color:var(--amber-soft)}
