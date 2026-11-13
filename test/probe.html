@@ -1,17 +1,55 @@
 <!DOCTYPE html><meta charset="utf-8">
+<!-- 브라우저 E2E 프로브(영구 보존). 결과는 #out에 "검사: true/false" 한 줄씩, 마지막 줄 DONE.
+     f = 넓은 화면 1280×800(두 칸 작업대) · m = 휴대폰 390×844 · s = 짧은 교실 화면 1366×640
+     --force-prefers-reduced-motion 플래그로 한 번 더 돌리면 '동작 줄이기' 분기를 검사한다. -->
 <pre id="out">PENDING</pre>
-<iframe id="f" src="../index.html" style="width:900px;height:1400px"></iframe>
+<iframe id="f" src="../index.html" style="width:1280px;height:800px;border:0"></iframe>
+<iframe id="m" src="../index.html" style="width:390px;height:844px;border:0"></iframe>
+<iframe id="s" src="../index.html" style="width:1366px;height:640px;border:0"></iframe>
 <script>
 const out=[]; const log=m=>{out.push(m); document.getElementById('out').textContent=out.join('\n');};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-document.getElementById('f').onload=async()=>{
+const loaded=id=>new Promise(r=>{ const f=document.getElementById(id);
+  if(f.contentDocument&&f.contentDocument.readyState==='complete'&&f.contentWindow.EDC_APP) r(); else f.addEventListener('load',()=>r(),{once:true}); });
+const vis=(el,win)=>!!el&&el.getClientRects().length>0&&win.getComputedStyle(el).visibility!=='hidden';
+
+/* WCAG 대비 — 글자색 vs 위로 올라가며 처음 만나는 불투명 배경색 */
+function lum(c){ const v=c.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});
+  return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]; }
+function bgOf(el,win){ for(let e=el;e;e=e.parentElement){ const c=win.getComputedStyle(e).backgroundColor, m=c.match(/[\d.]+/g);
+  if(m&&(m.length<4||+m[3]>=0.5)) return c; } return 'rgb(255,255,255)'; }
+function textAudit(doc,win){
+  const low=[], small=[]; let minFs=99, n=0;
+  const els=[...doc.querySelectorAll('body *')].filter(el=>!el.closest('svg')&&vis(el,win)&&
+    ([...el.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())||el.tagName==='TEXTAREA'));
+  els.forEach(el=>{
+    const cs=win.getComputedStyle(el), fg=lum(cs.color), bg=lum(bgOf(el,win));
+    const ratio=(Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05), fs=parseFloat(cs.fontSize); n++;
+    if(ratio<4.5) low.push((el.id||el.className||el.tagName)+':'+ratio.toFixed(2));
+    if(fs<minFs) minFs=fs; if(fs<14) small.push((el.id||el.className||el.tagName)+':'+fs);
+  });
+  return {n,low,small,minFs};
+}
+
+(async()=>{
  try{
-  const doc=document.getElementById('f').contentDocument;
-  const win=document.getElementById('f').contentWindow;
-  await sleep(200);
+  await Promise.all(['f','m','s'].map(loaded)); await sleep(300);
+  const F=document.getElementById('f'), doc=F.contentDocument, win=F.contentWindow;
+  const R=doc.getElementById('result');
+  const reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 조향 전: 넓은 화면 오른쪽 기록지 = 빈 병(사전 EMPTY_BOTTLE 문구 그대로), 휴대폰에선 숨김
+  log('조향 전 빈 병 기록지(사전 문구): '+(R.classList.contains('idle')&&vis(R,win)
+    &&doc.getElementById('pName').textContent===win.EDC_NOTES.EMPTY_BOTTLE.name
+    &&doc.getElementById('pReview').textContent===win.EDC_NOTES.EMPTY_BOTTLE.review
+    &&!vis(doc.getElementById('btnCopy'),win)));
+
+  // 스크롤 방식 기록(동작 줄이기 검사용)
+  let scrollArg=null; const origSIV=R.scrollIntoView; R.scrollIntoView=function(o){ scrollArg=o; };
   doc.querySelector('[data-ex="1"]').click();          // 재귀의 밤
-  await sleep(400);
-  log('결과 카드 표시: '+doc.getElementById('result').classList.contains('on'));
+  await sleep(1500);
+  R.scrollIntoView=origSIV;
+  log('결과 카드 표시: '+(!R.classList.contains('idle')&&vis(doc.querySelector('.sheet-body'),win)&&vis(doc.getElementById('btnCopy'),win)));
   log('향수명 형식: '+/No\.\d+/.test(doc.getElementById('pName').textContent));
   log('어코드 바 렌더: '+(doc.querySelectorAll('.fillbar').length>=3));
   const muskChip=[...doc.querySelectorAll('.note-chip')].find(c=>c.textContent.includes('머스크'));
@@ -19,9 +57,38 @@ document.getElementById('f').onload=async()=>{
   muskChip.click(); await sleep(100);
   const sl=doc.getElementById('sageLine');
   log('조향사 노트(몰래 교육) 표시: '+(sl.classList.contains('show') && sl.textContent.includes('자기 자신을 부르는')));
+  const chips=[...doc.querySelectorAll('.note-chip')];
+  log('누른 노트 칩만 aria-pressed=true: '+(muskChip.getAttribute('aria-pressed')==='true'&&chips.filter(c=>c.getAttribute('aria-pressed')==='true').length===1));
+  log('행 번호 = 코드 줄 수: '+(doc.querySelector('.gutter').textContent.split('\n').length===doc.getElementById('code').value.split('\n').length));
+  // 동작 줄이기: 켜지면 부드러운 스크롤·띠/병 전환 끔, 꺼져 있으면 그대로
+  const fbT=win.getComputedStyle(doc.querySelector('.fillbar')).transitionDuration, liqT=win.getComputedStyle(doc.querySelector('.liq')).transitionDuration;
+  log('동작 줄이기 존중('+(reduce?'켜짐':'꺼짐')+'): '+(scrollArg&&(reduce
+    ? scrollArg.behavior==='auto'&&/^0s(, 0s)*$/.test(fbT)&&/^0s(, 0s)*$/.test(liqT)
+    : scrollArg.behavior==='smooth'&&fbT!=='0s')));
+  // 넓은 화면 결과 상태 — 글자 대비·크기
+  const A=textAudit(doc,win);
+  log('대비 4.5:1 이상(보이는 글자 '+A.n+'곳): '+(A.low.length===0)+(A.low.length?' '+A.low.slice(0,8).join(' '):''));
+  log('글자 14px 이상(최소 '+A.minFs+'px, 본문 '+win.getComputedStyle(doc.getElementById('pReview')).fontSize+'): '+(A.small.length===0)+(A.small.length?' '+A.small.slice(0,8).join(' '):''));
+  // 처방전 붙박이: 1280×800에선 결과를 읽어 내려가도 조향 버튼이 화면 안
+  win.scrollTo(0,700); await sleep(100);
+  const br=doc.getElementById('btnBrew').getBoundingClientRect();
+  log('넓은 화면 결과 읽는 중에도 조향 버튼 보임: '+(br.top>=0&&br.bottom<=win.innerHeight));
+  win.scrollTo(0,0);
   log('시향 노트 복사 텍스트: '+(win.EDC_APP.copyText().includes('향수명')));
+  // v1.5: 무향(수수께끼의 원료) 결과에서도 복사 버튼이 오류 없이 동작 — 예전엔 없는 p.accords로 TypeError
+  {
+    const errs=[]; const onErr=e=>errs.push(e.message); win.addEventListener('error',onErr);
+    doc.getElementById('code').value='오늘은 정보 시간에 향수 사이트를 했다.\n재밌었다.\n내일은 뭐 하지.';
+    win.EDC_APP.brew(); await sleep(100);
+    const bc=doc.getElementById('btnCopy'), before=bc.textContent;
+    let ct=''; try{ ct=win.EDC_APP.copyText(); }catch(e){ errs.push(e.message); }
+    bc.click(); await sleep(500);
+    win.removeEventListener('error',onErr);
+    const ok=bc.offsetParent!==null && errs.length===0 && bc.textContent!==before && ct.includes('수수께끼');
+    log('무향 결과 복사(버튼 보임·오류 0·동작·이름 포함): '+ok+(ok?'':' '+JSON.stringify({vis:bc.offsetParent!==null,errs,btn:bc.textContent,ct:ct.slice(0,40)})));
+  }
   doc.getElementById('code').value=''; win.EDC_APP.brew(); await sleep(100);
-  log('빈 병 처리: '+doc.getElementById('pName').textContent.includes('비드'));
+  log('빈 병 처리: '+(doc.getElementById('pName').textContent.includes('비드')&&!vis(doc.getElementById('btnCopy'),win)));
   // v1.2 미니 에디터: 콜론 뒤 Enter = 자동 4칸 들여쓰기
   const ta=doc.getElementById('code');
   ta.value='if x:'; ta.focus(); ta.selectionStart=ta.selectionEnd=ta.value.length;
@@ -34,7 +101,47 @@ document.getElementById('f').onload=async()=>{
   const bypassBefore=ta.value;
   ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
   log('Esc 후 Tab=트랩 탈출(삽입 없음): '+(ta.value===bypassBefore));
+
+  // 글꼴: fonts/의 Pretendard 서브셋 4굵기가 file://에서 실제로 읽히고, 본문이 그 글꼴로 그려진다(설치본·맑은 고딕과 무관)
+  {
+    const ws=[400,600,700,800], res=[];
+    for(const w of ws){ const fs=await doc.fonts.load(w+' 16px "Pretendard Subset"','가'); res.push(fs.length>0&&fs.every(x=>x.status==='loaded'&&String(x.weight)===String(w))); }
+    const cv=doc.createElement('canvas').getContext('2d'), wOf=f=>{ cv.font=f; return cv.measureText('조향사의 작업대 가나다라 ABC 123').width; };
+    const wWeb=wOf('16px "Pretendard Subset"'), wMalgun=wOf('16px "Malgun Gothic"');
+    const first=win.getComputedStyle(doc.body).fontFamily.split(',')[0].trim();
+    log('본문 웹폰트 4굵기 로드·적용(서브셋 '+wWeb.toFixed(1)+'px / 맑은 고딕 '+wMalgun.toFixed(1)+'px): '+(res.every(Boolean)&&Math.abs(wWeb-wMalgun)>1&&first==='"Pretendard Subset"')+(res.every(Boolean)?'':' '+JSON.stringify(res)));
+  }
+  // 외부 요청 0 — 문서·<style>(@font-face 포함) 어디에도 http(s) 주소가 없고, 스크립트·링크는 상대 경로뿐
+  //   (file://에선 리소스 타이밍 기록이 비어 있어 주소 검사가 본체. http로 열면 기록도 함께 본다)
+  {
+    const ents=win.performance.getEntriesByType('resource');
+    const refs=[...doc.querySelectorAll('[src],[href]')].map(e=>e.getAttribute('src')||e.getAttribute('href'));
+    log('외부 주소 0(문서 전체 http(s) 없음, 참조 '+refs.length+'개 상대 경로): '+(!/https?:\/\//.test(doc.documentElement.outerHTML)
+      &&refs.every(u=>!/^[a-z]+:|^\/\//i.test(u))&&ents.every(e=>e.name.startsWith(win.location.protocol))));
+  }
+
+  // 휴대폰 390: 조향 전엔 기록지 숨김, 결과 상태에서 가로 넘침 없음
+  {
+    const M=document.getElementById('m'), md=M.contentDocument, mw=M.contentWindow;
+    const idleHidden=!vis(md.getElementById('result'),mw);
+    md.querySelector('[data-ex="1"]').click(); await sleep(1500);
+    const de=md.documentElement, chips=md.querySelectorAll('.note-chip'); if(chips[0]) chips[0].click(); await sleep(100);
+    const over=[...md.querySelectorAll('body *')].filter(el=>!el.closest('svg')&&el.getBoundingClientRect().right>de.clientWidth+1).map(el=>el.id||el.className||el.tagName);
+    log('390px 조향 전 기록지 숨김: '+idleHidden);
+    log('390px 결과 가로 넘침 없음(scrollWidth '+de.scrollWidth+' / '+de.clientWidth+'): '+(de.scrollWidth<=de.clientWidth&&over.length===0)+(over.length?' '+over.slice(0,8).join(' '):''));
+    const MA=textAudit(md,mw);
+    log('390px 대비·글자 크기(최소 '+MA.minFs+'px): '+(MA.low.length===0&&MA.small.length===0)+(MA.low.length||MA.small.length?' '+MA.low.concat(MA.small).slice(0,8).join(' '):''));
+  }
+  // 짧은 화면 1366×640(교실 PC 브라우저): 처방전이 화면보다 크면 붙박이 해제 → 조향 버튼에 스크롤로 닿는다
+  {
+    const S=document.getElementById('s'), sd=S.contentDocument, sw=S.contentWindow;
+    sd.querySelector('[data-ex="1"]').click(); await sleep(400);
+    const btn=sd.getElementById('btnBrew'), y0=btn.getBoundingClientRect().top+sw.scrollY;
+    sw.scrollTo(0,Math.max(0,y0-200)); await sleep(100);
+    const r=btn.getBoundingClientRect();
+    log('짧은 화면에서도 조향 버튼에 닿음(붙박이 '+sd.querySelector('.left').classList.contains('pinned')+'): '+(r.top>=0&&r.bottom<=sw.innerHeight));
+  }
   log('DONE');
  }catch(e){ log('ERR '+e.message); }
-};
+})();
 </script>

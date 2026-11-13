@@ -9,25 +9,28 @@
 |---|---|---|
 | `notes.js` | ★ 향 사전(어코드 12·평론 조각·작명 풀·sage) — **어휘 확장은 여기만** | 높음 |
 | `engine.js` | 분석·조향(순수 UMD — Node 검산 가능). 매핑 공식 변경은 SPEC §2 개정 + verify 동기 | 낮음 |
-| `index.html` | UI(다크 마호가니 카운터 + 라벨지 카드 + 앰버 골드, SPEC §5). 한글 세리프 **이탤릭 금지**(궁서 느낌) | 낮음 |
-| `test/verify.mjs` | 결정론·매핑 방향·금칙어 16건 | — |
-| `test/probe.html` | 브라우저 E2E 7종(영구 보존) | — |
+| `index.html` | UI — 「조향사의 작업대」(v1.5): 모눈 바탕 두 칸, 왼쪽 처방전(행 번호 코드판)·오른쪽 기록지, 시향지 띠·처방표, 미스트+틸 포인트 하나(SPEC §5). 한글 명조 **이탤릭 금지**(궁서 느낌), 카드 왼쪽 굵은 색 띠 금지 | 낮음 |
+| `fonts/` | 본문 Pretendard 서브셋 woff2 4굵기 + `OFL-Pretendard.txt`(SIL OFL 1.1, © 길형진). 명조는 시스템 글꼴 — 사정은 `fonts/README.md` | 낮음 |
+| `test/verify.mjs` | 결정론·매핑 방향·금칙어 등 34건 | — |
+| `test/probe.html` | 브라우저 E2E 25종(영구 보존, 세 틀: 1280·390·1366×640) | — |
+| `docs/design-proposals-2026-11-14/` | 디자인 시안 3종 기록(B 채택) — 본 파일 아님 | — |
 
 ## 검증 (수정 후 필수)
 
-1. `node test/verify.mjs` — 22건 PASS 아니면 배포 금지. **사전에 문구를 추가하면 금칙어 스캔이 반드시 다시 돈다.**
+1. `node test/verify.mjs` — 34건 전부 PASS 아니면 배포 금지. **사전에 문구를 추가하면 금칙어 스캔이 반드시 다시 돈다.**
 1-1. `node test/pilot.mjs` — **출력을 사람 눈으로 통독**(검산은 방향만, 파일럿은 결을 본다). v1.1의 결함 4종은 전부 검산이 아니라 파일럿에서 잡혔다 — 사전·공식 수정 후 생략 금지.
-2. 프로브: `msedge --headless=new --user-data-dir=<임시> --allow-file-access-from-files --virtual-time-budget=10000 --dump-dom "file:///.../test/probe.html"` (플레인 스크립트라 file:// 동작).
+2. 프로브: `msedge --headless=new --user-data-dir=<임시> --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom "file:///.../test/probe.html"` (플레인 스크립트라 file:// 동작) → `<pre id="out">`의 모든 줄이 `true`, 끝이 `DONE`. **`--force-prefers-reduced-motion`을 붙여 한 번 더** 돌리면 '동작 줄이기' 분기도 검사된다. 브라우저는 한 번에 하나(`D:\Works\.browser-test.lock`).
 
 ## 핵심 설계 기억
 
 - 같은 코드 = 같은 향수(해시 시드). 어코드는 연속값이라 변수명 하나만 달라도 다른 프로필 — "한정된 결과" 우려에 대한 답.
 - 평론 = 층별 지배 어코드 조각 3개 연결({n} 수치 삽입). 조각·형용사만 늘리면 표현력이 자란다.
 - "조향사의 상상" = 값 0인 플로럴(주석)/우디(함수)/앰버(예외) 중 최대 2개 — 몰래 교육의 두 번째 통로, **가능성의 언어만**.
-- 훅(hook.md 준수): 첫 화면 질문형 카피 + 예시 버튼 3개(첫 조작 3초).
+- 훅(engagement.md 준수): 첫 화면 질문형 카피 + 예시 버튼 3개(첫 조작 3초).
 
 ## 이력
 
+- v1.5 (2026-11-14, Opus 5.5): **디자인 시안 B「조향사의 작업대」 적용**(시안 3종 중 사용자 선택, `docs/design-proposals-2026-11-14/`). ①무향 결과 '시향 노트 복사' TypeError 수정(`copyText()`가 무향 객체에 없는 `p.accords`를 읽었음 → 이름·평론만 복사, 빈 병만 복사 버튼 숨김) ②글꼴: 부크크 명조 `@font-face` 정리(파일이 git·PC 어디에도 없었음, 명조는 시스템 글꼴로), 본문 Pretendard 서브셋 4굵기 동봉(OFL) ③누른 노트 칩 `aria-pressed`·'동작 줄이기'면 부드러운 스크롤 끔·조향 전 빈 병 기록지·훅을 h1로 ④처방전 붙박이는 화면 높이에 다 들어갈 때만(1366×768 교실 PC에서 조향 버튼이 화면 밖에 갇히던 시안의 함정). engine.js·notes.js 무변경 — verify 34·pilot 동일.
 - v1.3 (2026-07-17, Fable): **코드 리뷰 7건 전부 반영** — ①notes 확장 크래시 가드(raw[a.key] 폴백) ②undo 보존 삽입(execCommand insertText) ③Esc→Tab 트랩 탈출+힌트 문구 ④csv/json 표준 모듈로 강등 ⑤알데하이드 n=임포트+호출(문구 동기) ⑥여러 줄 docstring 한글 검출 ⑦문자열·주석 스트리핑 후 라이브러리/자료구조 검출. verify 30건·프로브 10종 PASS.
 - v1.2 (2026-07-17, Fable): 교과서 대응 — **알데하이드**(numpy/pandas 등 라이브러리 = 합성 원료) + **인센스**(append/pop 스택·큐, "나중에 넣은 것이 먼저 향이 된다"=LIFO 몰래 교육) 신설, 어코드 15종. 입력창 미니 에디터(콜론 뒤 자동 4칸·Tab). '정보실'→'컴퓨터실'. verify 25건·프로브 9종·파일럿 10종.
 - v1.1 (2026-07-17, Fable): **파일럿 교정 1군** — 아쿠아틱 유령 향 제거+n=0 가드, 허브 노트 신설(제어문), 구르망=따옴표 안만+무향 처리(일기≠구르망), 빈 층 3변형 로테이션. verify 22건(+회귀 6)·프로브 7종 PASS, pilot.mjs 영구 보존. **잔여 2군**(승인 대기): 지속력 최하 몰림 해소, 상상 빈도 1개·확률화, '~어야' 금칙어 확장, 복사 execCommand 폴백, TPO 스모키 전용 분리.

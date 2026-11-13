@@ -5,227 +5,252 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>오 드 코드 — 코드 조향소</title>
 <meta name="description" content="파이썬 코드를 붙여넣으면 향수로 조향해 드립니다 — 코드의 향 피라미드, 어코드, 조향사 노트까지">
-<meta name="theme-color" content="#1C1410">
+<meta name="theme-color" content="#F7FAFA">
 <style>
 /* ==========================================================
-   오 드 코드 — 다크 마호가니 카운터 위 아이보리 라벨지 (SPEC §5)
-   포인트 색은 앰버 골드 단 하나. 연출은 병이 차오르는 순간 하나뿐.
+   오 드 코드 — 조향사의 작업대 (SPEC §5, v1.5 디자인 B)
+   향수 처방(포뮬러)과 코드는 둘 다 '재료 목록 + 분량'. 모눈 작업대 왼쪽에 내 코드가 처방전으로,
+   오른쪽에 기록지가 놓이고, 어코드는 향료에 담갔다 뺀 시향지 띠로 보인다.
+   팔레트 = design.md §7 서브 B 미스트+틸, 포인트 색은 틸 하나. 연출은 병이 차오르는 순간과 시향지 띠뿐.
+   카드 왼쪽 굵은 색 띠 없음(얇은 전체 테두리만). 한글 명조 이탤릭 금지.
    ========================================================== */
 
-/* 부크크 명조 (주)부크크, 상업용 무료 · 웹 임베딩 허용 · 수정 금지.
-   종이책 인쇄용 붓획 명조라 향수 라벨·평론의 고전적 결에 맞다.
-   fonts/에 woff2를 넣으면 활성, 없으면 아래 폴백(Noto Serif KR/바탕)이 받친다.
-   local()을 먼저 둬 시스템 설치분이 있으면 파일 없이도 잡힌다. 파일 안내는 fonts/README.md. */
-@font-face{
-  font-family:'Bookk Myungjo'; font-style:normal; font-weight:400; font-display:swap;
-  src:local('부크크명조'),local('Bookk Myungjo'),local('BookkMyungjo'),
-      url('fonts/BookkMyungjo.woff2') format('woff2'),
-      url('fonts/BookkMyungjo.ttf') format('truetype');
-}
-@font-face{
-  font-family:'Bookk Myungjo'; font-style:normal; font-weight:700; font-display:swap;
-  src:local('부크크명조 Bold'),local('Bookk Myungjo Bold'),local('BookkMyungjoBold'),
-      url('fonts/BookkMyungjoBold.woff2') format('woff2'),
-      url('fonts/BookkMyungjoBold.ttf') format('truetype');
-}
+/* 본문 글꼴 = Pretendard 공식 서브셋(KS X 1001 한글 2,350자 + 라틴), fonts/ 동봉 · SIL OFL 1.1.
+   학교 PC에 Pretendard가 없어도 맑은 고딕으로 바뀌지 않게 파일로 싣는다(외부 요청 0, file:// 동작).
+   가족 이름을 따로 둬 언제나 이 파일로 그린다 — 서브셋에 없는 드문 글자만 설치된 Pretendard·맑은 고딕이 받는다.
+   쓰는 굵기만: 400 본문 · 600 어코드 이름·보조 버튼 · 700 버튼·소제목·향수 이름 · 800 첫 문장 */
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:400;font-display:swap;
+  src:url('fonts/Pretendard-Regular.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:600;font-display:swap;
+  src:url('fonts/Pretendard-SemiBold.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:700;font-display:swap;
+  src:url('fonts/Pretendard-Bold.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:800;font-display:swap;
+  src:url('fonts/Pretendard-ExtraBold.subset.woff2') format('woff2')}
+
 :root{
-  --counter:#1C1410; --counter2:#2A1E15;
-  --label:#F5EFE2; --label2:#EDE4D0;
-  --ink:#2B2118; --ink-soft:#5C4F40;
-  --amber:#C98A2D; --amber-soft:#E8C87E;
-  --muted:#A08B72; --line:#D8CCB4;
-  /* 한글 평론·훅·제목 = 부크크 명조 우선. 라틴 문자는 글리프 폴백으로 Georgia가 받는다. */
-  --serif:'Bookk Myungjo',Georgia,'Noto Serif KR',Batang,'Times New Roman',serif;
-  /* 라틴 브랜드 로고 전용 — 향수 라벨의 고대비 세리프(Didot/Bodoni)를 시도, 없으면 Georgia */
-  --display:'Didot','Bodoni MT','Bookman Old Style',Georgia,serif;
-  --sans:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --bg:#F7FAFA; --surface:#ECF3F2; --sheet:#FFFFFF;
+  --text:#16201F; --mute:#5F6A69; --border:#D5E3E1;
+  --accent:#0F766E; --accent-ink:#0B5D57; --accent-wash:#E3F1EF;
+  --code-bg:#14211F; --code-text:#DDEBE8; --gutter:#7C9692;
+  /* 향수 이름·평론·상상 = 시스템 명조(따로 싣지 않음). 학교 PC에선 대개 바탕이 받는다. */
+  --serif:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',Batang,'바탕',Georgia,serif;
+  --sans:'Pretendard Subset','Pretendard','Pretendard Variable','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
   --mono:'D2Coding','Cascadia Code',Consolas,monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  background:var(--counter);
-  background-image:radial-gradient(ellipse 90% 60% at 50% -10%, #3A2A1C 0%, var(--counter) 60%);
-  color:var(--label); font-family:var(--sans); line-height:1.7; min-height:100vh;
-  padding:0 18px 80px;
+  background-color:var(--bg);
+  /* 모눈 작업대 — 대비는 아주 낮게 */
+  background-image:linear-gradient(rgba(15,118,110,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(15,118,110,.06) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--text); font-family:var(--sans); font-size:17px; line-height:1.75;
+  letter-spacing:-.01em; word-break:keep-all; min-height:100vh;
 }
-.wrap{max-width:780px;margin:0 auto}
+.bench{max-width:1220px;margin:0 auto;padding:40px 28px 56px;
+  display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:36px;align-items:start}
+/* 처방전 붙박이는 화면 높이에 다 들어갈 때만(JS가 .pinned) — 1366×768 교실 PC에서 버튼이 화면 밖에 갇히지 않게 */
+.left.pinned{position:sticky;top:24px}
 
-/* ── 브랜드 (각인) ── */
-header{text-align:center;padding:54px 0 10px}
-.brand{
-  font-family:var(--display); font-size:clamp(34px,7vw,52px); font-weight:400;
-  letter-spacing:.32em; text-indent:.32em; color:var(--label);
-}
-.brand .amber{color:var(--amber-soft)}
-.brand-sub{
-  font-size:12.5px; letter-spacing:.5em; text-indent:.5em; color:var(--muted);
-  text-transform:uppercase; margin-top:6px;
-}
-.rule{width:64px;height:1px;background:var(--amber);margin:22px auto;opacity:.8}
-.hook{
-  font-family:var(--serif); font-size:clamp(16px,2.6vw,19px); color:var(--amber-soft);
-  letter-spacing:.02em; margin-bottom:8px;   /* 이탤릭 금지 — 한글 세리프 기울임은 궁서 느낌이 남 */
-}
-.hook-sub{color:var(--muted);font-size:14px;margin-bottom:34px}
+/* ── 머리: 라벨 테이프 브랜드 ── */
+.brand-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{display:inline-block;font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.22em;
+  background:var(--text);color:#F2F7F6;padding:5px 12px 5px 15px;border-radius:4px}
+.brand .de{font-weight:400}
+.brand-sub{font-family:var(--mono);font-size:14px;color:var(--mute)}
+.hook{font-size:clamp(25px,2.7vw,31px);font-weight:800;line-height:1.42;letter-spacing:-.025em;margin:26px 0 10px;max-width:17em}
+.hook-sub{font-size:17px;color:var(--mute);max-width:30em;margin-bottom:26px}
+.hook,.hook-sub{text-wrap:balance}
 
-/* ── 입력 (코드지) ── */
-.atelier{background:var(--counter2);border:1px solid #4A3826;border-radius:14px;padding:18px}
-.atelier-label{font-size:12px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+/* ── 처방전(입력) ── 바깥 18 = 안쪽 8 + 패딩 10 */
+.atelier{background:var(--sheet);border:1px solid var(--border);border-radius:18px;padding:10px}
+.atelier-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px}
+.atelier-label{font-size:15px;font-weight:700}
+.atelier-label .lang{font-family:var(--mono);font-weight:400;font-size:14px;color:var(--accent-ink);
+  background:var(--accent-wash);border-radius:4px;padding:1px 7px;margin-left:8px}
+.editor{display:flex;background:var(--code-bg);border-radius:8px;overflow:hidden}
+.editor:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.gutter{flex:0 0 auto;min-width:3.2em;padding:16px 10px 16px 12px;text-align:right;color:var(--gutter);
+  font-family:var(--mono);font-size:15px;line-height:1.75;overflow:hidden;user-select:none;white-space:pre;
+  border-right:1px solid #24342F}
 textarea{
-  width:100%; min-height:190px; resize:vertical;
-  background:#14100B; color:#E9DFC8; border:1px solid #4A3826; border-radius:10px;
-  font-family:var(--mono); font-size:14.5px; line-height:1.75; padding:14px 16px;
+  flex:1;min-width:0;display:block;min-height:260px;resize:vertical;tab-size:4;white-space:pre;overflow:auto;
+  background:transparent;color:var(--code-text);border:0;outline:0;
+  font-family:var(--mono);font-size:15px;line-height:1.75;padding:16px 16px 16px 12px;
 }
-textarea:focus{outline:2px solid var(--amber);border-color:transparent}
-.editor-hint{font-size:12.5px;color:var(--muted);margin-top:8px;letter-spacing:.02em}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+textarea::placeholder{color:#82A09B}
+.editor-hint{font-size:14.5px;color:var(--mute);padding:10px 8px 0;text-wrap:balance}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 4px 4px}
 .btn{
-  font-family:var(--sans); font-size:15.5px; font-weight:700; cursor:pointer;
-  padding:12px 30px; border-radius:999px; border:1px solid var(--amber);
-  background:var(--amber); color:#1C1410; letter-spacing:.06em;
-  transition:filter .15s, transform .1s;
+  font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;
+  padding:11px 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+  transition:background-color .15s;
 }
-.btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.97)}
-.btn.ghost{background:transparent;color:var(--amber-soft);border-color:#6B5232;font-weight:400;font-size:13.5px;padding:9px 16px}
-.btn.ghost:hover{border-color:var(--amber)}
-button:focus-visible,textarea:focus-visible{outline:2px solid var(--amber-soft);outline-offset:2px}
+.btn:hover{background:var(--accent-ink)}
+.btn.ghost{background:var(--sheet);color:var(--accent-ink);border-color:#BFD6D3;font-weight:600;font-size:15px;padding:9px 11px}
+.btn.ghost:hover{border-color:var(--accent);background:var(--accent-wash)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* ── 결과: 라벨지 카드 ── */
-#result{display:none;margin-top:40px}
-#result.on{display:block;animation:cardIn .5s ease both}
-@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.card{
-  background:linear-gradient(180deg,var(--label),var(--label2));
-  color:var(--ink); border-radius:6px; padding:38px 34px;
-  box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px #FFF9EC, inset 0 0 0 5px var(--label), inset 0 0 0 6px var(--line);
-}
-.card-top{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
-.bottle-box{flex-shrink:0;width:150px;margin:0 auto}
-.title-box{flex:1;min-width:240px;text-align:left}
-.eyebrow{font-size:11px;letter-spacing:.4em;color:var(--ink-soft);text-transform:uppercase}
-.perfume-name{
-  font-family:var(--serif); font-size:clamp(24px,4.6vw,33px); line-height:1.3;
-  letter-spacing:.02em; margin:6px 0 12px; color:var(--ink);
-}
-.review{font-family:var(--serif);font-size:15.5px;line-height:1.9;color:var(--ink-soft)}
+/* ── 기록지(결과) ── idle = 조향 전 빈 병 · blank = 빈 병/무향(본문 없음) · empty = 빈 병(복사할 노트 없음) */
+#result{background:var(--sheet);border:1px solid var(--border);border-radius:18px;padding:32px 34px 30px}
+#result.idle .sheet-body,#result.idle .card-foot,#result.blank .sheet-body,#result.empty #btnCopy{display:none}
+#result.idle .review{color:var(--mute)}
+.sheet-top{display:grid;grid-template-columns:118px minmax(0,1fr);gap:26px;align-items:center}
+.bottle-box svg{display:block;width:100%;height:auto}
+.eyebrow{font-family:var(--mono);font-size:14px;color:var(--accent-ink)}
+.perfume-name{font-family:var(--serif);font-weight:700;font-size:clamp(26px,2.8vw,33px);line-height:1.3;margin:6px 0 12px;letter-spacing:-.01em}
+.review{font-family:var(--serif);font-size:17px;line-height:1.95;color:#2A3533}
 
-/* 어코드 바 */
-h3.sec{
-  font-size:12px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink-soft);
-  border-bottom:1px solid var(--line); padding-bottom:8px; margin:32px 0 14px;
-}
-.accord{display:flex;align-items:center;gap:12px;margin:7px 0}
-.accord b{width:74px;font-size:13.5px;font-weight:700;flex-shrink:0}
-.accord .track{flex:1;height:22px;background:#E4D9C2;border-radius:3px;overflow:hidden}
-.accord .fillbar{height:100%;border-radius:3px;display:flex;align-items:center;justify-content:flex-end;
-  padding-right:8px;color:#FFF9EC;font-size:11.5px;font-weight:700;min-width:34px;
+h3.sec{font-size:17px;font-weight:700;margin:30px 0 14px;padding-top:22px;border-top:1px solid var(--border);
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+h3.sec small{font-family:var(--mono);font-size:14px;font-weight:400;color:var(--mute)}
+
+/* 시향지 띠: 끝이 뾰족한 종이, 끝에서부터 향료가 스민 길이 = 세기 */
+.accord{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;gap:12px;align-items:center;margin:9px 0}
+.accord b{font-size:15px;font-weight:600}
+.strip{height:26px;display:flex;justify-content:flex-end;background:#EEF4F3;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.fillbar{height:100%;width:0;background:linear-gradient(90deg,rgba(255,255,255,0) 0,var(--c) 22px,var(--c) 100%);
   transition:width .9s cubic-bezier(.22,1,.36,1)}
+.accord .num{font-family:var(--mono);font-size:15px;text-align:right}
 
-/* 피라미드 */
-.pyr{margin:6px 0 2px}
-.pyr-layer{display:flex;gap:10px;align-items:baseline;margin:10px 0;flex-wrap:wrap}
-.pyr-tag{width:58px;font-size:11px;letter-spacing:.22em;color:var(--ink-soft);flex-shrink:0}
+/* 처방표 */
+.pyr-hint{font-size:14px;color:var(--mute);margin:-6px 0 10px}
+.formula{width:100%;border-collapse:collapse}
+.formula th{width:78px;text-align:left;vertical-align:top;font-family:var(--mono);font-size:14px;font-weight:700;
+  color:var(--accent-ink);padding:15px 10px 13px 0;border-bottom:1px solid var(--border)}
+.formula td{padding:9px 0;border-bottom:1px solid var(--border)}
+.formula tr:last-child th,.formula tr:last-child td{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .note-chip{
-  border:1px solid var(--line); border-radius:999px; padding:5px 14px; font-size:13.5px;
-  background:#FBF6EA; cursor:pointer; font-family:var(--sans); color:var(--ink);
-  display:inline-flex; align-items:center; gap:7px; transition:border-color .15s;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--sans);font-size:15px;color:var(--text);
+  background:var(--sheet);border:1px solid #CADCD9;border-radius:8px;padding:6px 12px;
 }
-.note-chip:hover{border-color:var(--amber)}
-.note-chip .dot{width:9px;height:9px;border-radius:50%}
-.note-chip small{color:var(--ink-soft);font-size:11px}
-.pyr-empty{font-size:13.5px;color:var(--ink-soft);font-family:var(--serif)}
-.sage-line{
-  display:none; width:100%; font-size:13.5px; color:var(--ink-soft);
-  background:#F1E9D6; border-left:2px solid var(--amber); padding:9px 13px; border-radius:0 8px 8px 0;
-}
+.note-chip:hover{border-color:var(--accent)}
+.note-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-wash)}
+.note-chip .dot{width:10px;height:10px;border-radius:2px}
+.note-chip small{font-size:14px;color:var(--mute)}
+.pyr-empty{display:block;font-family:var(--serif);font-size:15.5px;color:var(--mute);padding:4px 0}
+.sage-line{display:none;margin-top:14px;font-size:15.5px;line-height:1.8;background:var(--surface);
+  border:1px solid #CFE0DD;border-radius:12px;padding:12px 16px}
 .sage-line.show{display:block}
 
-/* 지표 · 조향사 섹션 */
-.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;font-size:14px}
-@media(max-width:560px){.meta-grid{grid-template-columns:1fr}}
-.meta-grid .k{color:var(--ink-soft);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-.meta-grid .v{margin-bottom:6px}
-.longe{display:inline-flex;gap:4px;margin-right:8px}
-.longe i{width:16px;height:8px;background:#E4D9C2;border-radius:2px}
-.longe i.on{background:var(--amber)}
-.imagine{margin-top:10px;font-family:var(--serif);font-size:14px;color:var(--ink-soft);line-height:1.9}
-.imagine::before{content:'✦ ';color:var(--amber)}
-.card-foot{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
-.btn.paper{background:var(--ink);color:var(--label);border-color:var(--ink);font-size:14px;padding:11px 24px}
-.btn.paper.ghost2{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+/* 지표 */
+.meta > div{display:grid;grid-template-columns:168px minmax(0,1fr);gap:2px 16px;align-items:baseline;
+  padding:10px 0;border-bottom:1px solid var(--border)}
+.meta > div:last-child{border-bottom:0}
+.meta .k{font-size:14px;color:var(--mute)}
+.meta .v{font-size:16px}
+.longe{display:inline-flex;gap:4px;margin-right:10px;vertical-align:middle}
+.longe i{width:18px;height:8px;background:#DCE8E6;border-radius:2px}
+.longe i.on{background:var(--accent)}
+.imagine{font-family:var(--serif);font-size:16.5px;line-height:1.9;margin:4px 0}
+.imagine::before{content:'✦ ';color:var(--accent)}
 
-footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:56px;letter-spacing:.08em}
-footer .rule{margin:0 auto 16px}
+.card-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.btn.line{background:var(--sheet);color:var(--accent-ink);border-color:#BFD6D3;font-weight:600}
+.btn.line:hover{background:var(--accent-wash)}
 
+footer{max-width:1220px;margin:0 auto;padding:0 28px 48px;color:var(--mute);font-size:14px}
+footer p + p{margin-top:4px}
+
+@media (max-width:1000px){
+  .bench{grid-template-columns:minmax(0,1fr);gap:28px;padding:28px 16px 40px;max-width:720px}
+  .left.pinned{position:static}
+  #result.idle{display:none}
+  footer{padding:0 16px 40px;max-width:720px}
+}
+@media (max-width:560px){
+  .hook-sub{font-size:16px}
+  #result{padding:24px 18px;border-radius:16px}
+  /* 병은 이름 옆에 작게, 평론은 그 아래 전체 폭 */
+  .sheet-top{grid-template-columns:70px minmax(0,1fr);gap:0 16px;align-items:end}
+  .title-box{display:contents}
+  .bottle-box{grid-column:1;grid-row:1 / span 2;align-self:center}
+  .eyebrow{grid-column:2;grid-row:1}
+  .perfume-name{grid-column:2;grid-row:2;margin-bottom:0}
+  .review{grid-column:1 / -1;margin-top:18px}
+  .accord{grid-template-columns:82px minmax(0,1fr) 30px;gap:10px}
+  .formula th{width:62px}
+  .meta > div{grid-template-columns:minmax(0,1fr)}
+  textarea{min-height:220px}
+}
 @media (prefers-reduced-motion:reduce){
-  #result.on{animation:none}
-  .accord .fillbar{transition:none}
-  .liq{transition:none !important}
+  .fillbar,.liq{transition:none !important}
+  .btn{transition:none}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="bench">
 
-<header>
-  <div class="brand">EAU <span class="amber">de</span> CODE</div>
-  <div class="brand-sub">code perfumery · est. 2026</div>
-  <div class="rule"></div>
-  <p class="hook">당신의 코드에서 무슨 향이 나는지, 맡아본 적 있나요?</p>
-  <p class="hook-sub">파이썬 코드를 부어 주세요. 세 줄의 print에도, 깊은 밤의 재귀에도 저마다의 향이 있습니다.</p>
-</header>
-
-<section class="atelier">
-  <div class="atelier-label">Raw Material — Python</div>
-  <textarea id="code" spellcheck="false" aria-describedby="editorHint" placeholder="# 여기에 파이썬 코드를 붙여넣으세요&#10;def hello():&#10;    print(&quot;안녕, 조향소!&quot;)"></textarea>
-  <p class="editor-hint" id="editorHint">Tab = 들여쓰기 4칸 · 콜론(:) 뒤 Enter = 자동 들여쓰기 · 키보드로 다음 요소로 가려면 Esc 누른 뒤 Tab</p>
-  <div class="btn-row">
-    <button class="btn" id="btnBrew">🧪 조향하기</button>
-    <button class="btn ghost" data-ex="0">예시: 수줍은 첫 코드</button>
-    <button class="btn ghost" data-ex="1">예시: 재귀의 밤</button>
-    <button class="btn ghost" data-ex="2">예시: 수다쟁이</button>
-  </div>
-</section>
-
-<section id="result" aria-live="polite">
-  <div class="card">
-    <div class="card-top">
-      <div class="bottle-box" id="bottleBox"></div>
-      <div class="title-box">
-        <div class="eyebrow">Extrait de Code</div>
-        <h2 class="perfume-name" id="pName"></h2>
-        <p class="review" id="pReview"></p>
-      </div>
+<div class="left">
+  <header>
+    <div class="brand-row">
+      <div class="brand">EAU <span class="de">de</span> CODE</div>
+      <div class="brand-sub">code perfumery · est. 2026</div>
     </div>
+    <h1 class="hook">당신의 코드에서 무슨 향이 나는지, 맡아본 적 있나요?</h1>
+    <p class="hook-sub">파이썬 코드를 부어 주세요. 세 줄의 print에도, 깊은 밤의 재귀에도 저마다의 향이 있습니다.</p>
+  </header>
 
-    <h3 class="sec">Main Accords — 주요 어코드</h3>
+  <section class="atelier">
+    <div class="atelier-head"><span class="atelier-label">Raw Material<span class="lang">Python</span></span></div>
+    <div class="editor">
+      <pre class="gutter" aria-hidden="true">1</pre>
+      <textarea id="code" spellcheck="false" wrap="off" aria-label="파이썬 코드" aria-describedby="editorHint" placeholder="# 여기에 파이썬 코드를 붙여넣으세요&#10;def hello():&#10;    print(&quot;안녕, 조향소!&quot;)"></textarea>
+    </div>
+    <p class="editor-hint" id="editorHint">Tab = 들여쓰기 4칸 · 콜론(:) 뒤 Enter = 자동 들여쓰기 · 키보드로 다음 요소로 가려면 Esc 누른 뒤 Tab</p>
+    <div class="btn-row">
+      <button class="btn" id="btnBrew">🧪 조향하기</button>
+      <button class="btn ghost" data-ex="0">예시: 수줍은 첫 코드</button>
+      <button class="btn ghost" data-ex="1">예시: 재귀의 밤</button>
+      <button class="btn ghost" data-ex="2">예시: 수다쟁이</button>
+    </div>
+  </section>
+</div>
+
+<section id="result" class="idle" aria-live="polite">
+  <div class="sheet-top">
+    <div class="bottle-box" id="bottleBox"></div>
+    <div class="title-box">
+      <div class="eyebrow">Extrait de Code</div>
+      <h2 class="perfume-name" id="pName"></h2>
+      <p class="review" id="pReview"></p>
+    </div>
+  </div>
+
+  <div class="sheet-body">
+    <h3 class="sec">주요 어코드 <small>Main Accords</small></h3>
     <div id="accords"></div>
 
-    <h3 class="sec">Pyramid — 향 피라미드 <span style="letter-spacing:0;text-transform:none;font-size:11px">(노트를 눌러 정체를 확인)</span></h3>
+    <h3 class="sec">향 피라미드 <small>Pyramid</small></h3>
+    <p class="pyr-hint">(노트를 눌러 정체를 확인)</p>
     <div class="pyr" id="pyramid"></div>
 
-    <h3 class="sec">Perfumer's Data — 지표</h3>
-    <div class="meta-grid">
-      <div><div class="k">Longevity · 지속력</div><div class="v" id="pLonge"></div></div>
-      <div><div class="k">Sillage · 잔향</div><div class="v" id="pSillage"></div></div>
-      <div style="grid-column:1/-1"><div class="k">Best Moment · 추천 TPO</div><div class="v" id="pTpo"></div></div>
+    <h3 class="sec">지표 <small>Perfumer's Data</small></h3>
+    <div class="meta">
+      <div><div class="k">지속력 · Longevity</div><div class="v" id="pLonge"></div></div>
+      <div><div class="k">잔향 · Sillage</div><div class="v" id="pSillage"></div></div>
+      <div><div class="k">추천 TPO · Best Moment</div><div class="v" id="pTpo"></div></div>
     </div>
 
     <div id="imagineBox"></div>
+  </div>
 
-    <div class="card-foot">
-      <button class="btn paper" id="btnCopy">📋 시향 노트 복사</button>
-      <button class="btn paper ghost2" id="btnAgain">다른 코드 조향하기</button>
-    </div>
+  <div class="card-foot">
+    <button class="btn" id="btnCopy">📋 시향 노트 복사</button>
+    <button class="btn line" id="btnAgain">다른 코드 조향하기</button>
   </div>
 </section>
 
-<footer>
-  <div class="rule"></div>
-  오 드 코드 · 코드 조향소 — 같은 코드는 언제나 같은 향수가 됩니다 · 모든 향은 대등합니다
-</footer>
+</main>
 
-</div>
+<footer>
+  <p>오 드 코드 · 코드 조향소 — 같은 코드는 언제나 같은 향수가 됩니다 · 모든 향은 대등합니다</p>
+  <p>본문 글꼴 Pretendard © 길형진 · SIL Open Font License 1.1 (fonts/OFL-Pretendard.txt)</p>
+</footer>
 
 <script src="notes.js"></script>
 <script src="engine.js"></script>
@@ -234,8 +259,11 @@ footer .rule{margin:0 auto 16px}
 (function(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* '동작 줄이기'면 부드러운 스크롤도 끈다 */
+const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const scrollMode=()=>calm?'auto':'smooth';
 
-/* 예시 코드 3종 — 첫 조작 3초 (hook.md) */
+/* 예시 코드 3종 — 첫 조작 3초 (engagement.md) */
 const EXAMPLES=[
 `x = 10
 y = 20
@@ -258,47 +286,79 @@ print("숙제 해야 하는데")
 name = input("너는 누구야? ")
 print(f"반가워, {name}!")`];
 
+/* 처방전 행 번호 */
+const ta=$('#code'), gut=$('.gutter');
+function syncGutter(){
+  const n=Math.max(1,ta.value.split('\n').length); let s='';
+  for(let i=1;i<=n;i++) s+=i+(i<n?'\n':'');
+  gut.textContent=s; gut.scrollTop=ta.scrollTop;
+}
+ta.addEventListener('input',syncGutter);
+ta.addEventListener('scroll',()=>{ gut.scrollTop=ta.scrollTop; });
+
+/* 넓은 화면: 처방전 붙박이 — 처방전이 화면 높이에 다 들어갈 때만(아니면 조향 버튼이 화면 밖에 갇힌다) */
+const left=$('.left');
+function fitPin(){ left.classList.toggle('pinned',left.offsetHeight+48<=window.innerHeight); }
+window.addEventListener('resize',fitPin);
+if(window.ResizeObserver) new ResizeObserver(fitPin).observe(left);
+fitPin();
+
 document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{
-  $('#code').value=EXAMPLES[+b.dataset.ex]; brew();
+  ta.value=EXAMPLES[+b.dataset.ex]; brew();
 }));
 
-/* 병 SVG — 액체가 차오르는 유일한 연출 */
+/* 병 SVG — 연구실 시약병(유리 마개). 액체가 차오르는 것이 유일한 연출 */
+const LIQ_BOTTOM=210, LIQ_MAX=150;
+const BODY='M42 78 Q42 58 62 54 L62 42 L88 42 L88 54 Q108 58 108 78 L108 198 Q108 210 96 210 L54 210 Q42 210 42 198 Z';
 function bottleSVG(b){
-  return `<svg viewBox="0 0 150 210" aria-label="조향된 향수병" role="img">
-    <defs><linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${b.c1}"/><stop offset="1" stop-color="${b.c2}"/>
-    </linearGradient></defs>
-    <rect x="62" y="6" width="26" height="18" rx="3" fill="#C98A2D"/>
-    <rect x="66" y="24" width="18" height="14" fill="#B8A98E"/>
-    <path d="M40 44 Q34 50 34 62 L34 186 Q34 200 48 200 L102 200 Q116 200 116 186 L116 62 Q116 50 110 44 L84 38 L66 38 Z"
-      fill="rgba(255,252,244,.55)" stroke="#B8A98E" stroke-width="2"/>
-    <clipPath id="body"><path d="M40 44 Q34 50 34 62 L34 186 Q34 200 48 200 L102 200 Q116 200 116 186 L116 62 Q116 50 110 44 L84 38 L66 38 Z"/></clipPath>
-    <rect class="liq" x="30" y="200" width="90" height="0" fill="url(#liq)" clip-path="url(#body)"
+  return `<svg viewBox="0 0 150 220" aria-label="조향된 향수병" role="img">
+    <defs>
+      <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c1}"/><stop offset="1" stop-color="${b.c2}"/></linearGradient>
+      <clipPath id="body"><path d="${BODY}"/></clipPath>
+    </defs>
+    <circle cx="75" cy="20" r="13" fill="#DCE8E5" stroke="#8FB0AA" stroke-width="1.5"/>
+    <rect x="58" y="30" width="34" height="14" rx="3" fill="#C9DAD6" stroke="#8FB0AA" stroke-width="1.5"/>
+    <path d="${BODY}" fill="rgba(236,243,242,.7)" stroke="#8FB0AA" stroke-width="2"/>
+    <rect class="liq" x="38" y="${LIQ_BOTTOM}" width="74" height="0" fill="url(#liq)" clip-path="url(#body)"
       style="transition:y 1.2s cubic-bezier(.22,1,.36,1),height 1.2s cubic-bezier(.22,1,.36,1)"/>
-    <rect x="47" y="92" width="56" height="66" rx="2" fill="#F5EFE2" stroke="#D8CCB4"/>
-    <text x="75" y="118" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#2B2118" letter-spacing="2">EAU de</text>
-    <text x="75" y="134" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#2B2118" letter-spacing="3">CODE</text>
-    <text x="75" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#C98A2D" id="bottleNo"></text>
+    <rect x="48" y="84" width="5" height="108" rx="2.5" fill="rgba(255,255,255,.6)"/>
+    <rect x="52" y="118" width="46" height="56" rx="2" fill="#FFFFFF" stroke="#B9CFCB"/>
+    <text x="75" y="138" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#16201F" letter-spacing="1">EAU de</text>
+    <text x="75" y="153" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#16201F" letter-spacing="1.5">CODE</text>
+    <text x="75" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#0B5D57" id="bottleNo"></text>
   </svg>`;
 }
+const EMPTY_GLASS={c1:'#D5E3E1',c2:'#C3D6D3',fill:0};
 function fillBottle(b){
   const liq=document.querySelector('.liq');
-  const h=Math.round(156*b.fill);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ liq.setAttribute('y',200-h); liq.setAttribute('height',h); }));
+  const h=Math.round(LIQ_MAX*b.fill);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ liq.setAttribute('y',LIQ_BOTTOM-h); liq.setAttribute('height',h); }));
+}
+
+/* 조향 전: 넓은 화면에서 오른쪽 기록지에 '빈 병'(사전의 EMPTY_BOTTLE 문구 그대로, 휴대폰에선 숨김) */
+function showIdle(){
+  $('#bottleBox').innerHTML=bottleSVG(EMPTY_GLASS);
+  $('#pName').textContent=EDC_NOTES.EMPTY_BOTTLE.name;
+  $('#pReview').textContent=EDC_NOTES.EMPTY_BOTTLE.review;
 }
 
 let last=null;
 function brew(){
-  const code=$('#code').value;
+  syncGutter();
+  const code=ta.value;
   const p=EDC.compose(code,EDC_NOTES);
   last=p;
-  $('#result').classList.add('on');
+  const R=$('#result');
+  R.classList.remove('idle');
+  R.classList.toggle('blank',!!(p.empty||p.unscented));
+  R.classList.toggle('empty',!!p.empty);
   if(p.empty||p.unscented){
-    $('#bottleBox').innerHTML=bottleSVG({c1:'#D8CCB4',c2:'#C9B8A8',fill:0});
+    $('#bottleBox').innerHTML=bottleSVG(EMPTY_GLASS);
     $('#pName').textContent=p.name;
     $('#pReview').textContent=p.review;
     $('#accords').innerHTML='';$('#pyramid').innerHTML='';$('#imagineBox').innerHTML='';
     $('#pLonge').textContent='—';$('#pSillage').textContent='—';$('#pTpo').textContent='—';
+    R.scrollIntoView({behavior:scrollMode(),block:'start'});
     return;
   }
   // 병 + 이름 + 평론
@@ -307,34 +367,35 @@ function brew(){
   fillBottle(p.bottle);
   $('#pName').textContent=p.name;
   $('#pReview').textContent='“'+p.review+'”';
-  // 어코드 바 (상위 6)
+  // 어코드 = 시향지 띠 (상위 6)
   $('#accords').innerHTML=p.accords.slice(0,6).map(a=>
-    `<div class="accord"><b>${esc(a.name)}</b><div class="track">
-      <div class="fillbar" data-w="${a.score}" style="width:0;background:${a.color}">${a.score}</div></div></div>`).join('');
+    `<div class="accord"><b>${esc(a.name)}</b><div class="strip"><div class="fillbar" data-w="${a.score}" style="--c:${a.color}"></div></div><span class="num">${a.score}</span></div>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.querySelectorAll('.fillbar').forEach(el=>el.style.width=Math.max(8,el.dataset.w)+'%');
   }));
-  // 피라미드 (노트 클릭 → 조향사 노트 = 몰래 교육)
+  // 피라미드 = 처방표 (노트 클릭 → 조향사 노트 = 몰래 교육)
   const TAG={top:'TOP',heart:'HEART',base:'BASE'};
-  $('#pyramid').innerHTML=['top','heart','base'].map(layer=>{
+  $('#pyramid').innerHTML='<table class="formula"><tbody>'+['top','heart','base'].map(layer=>{
     const notes=p.pyramid[layer];
-    const chips=notes.length?notes.map((nt,i)=>
-      `<button class="note-chip" data-sage="${esc(nt.sage)}"><span class="dot" style="background:${nt.color}"></span>${esc(nt.name)}<small>${nt.strength}</small></button>`).join('')
+    const cell=notes.length?`<div class="chips">${notes.map(nt=>
+      `<button class="note-chip" aria-pressed="false" data-sage="${esc(nt.sage)}"><span class="dot" style="background:${nt.color}"></span>${esc(nt.name)}<small>${nt.strength}</small></button>`).join('')}</div>`
       :`<span class="pyr-empty">${esc(p.emptyText[layer])}</span>`;
-    return `<div class="pyr-layer"><span class="pyr-tag">${TAG[layer]}</span>${chips}</div>`;
-  }).join('')+`<div class="sage-line" id="sageLine"></div>`;
+    return `<tr><th scope="row">${TAG[layer]}</th><td>${cell}</td></tr>`;
+  }).join('')+'</tbody></table><div class="sage-line" id="sageLine"></div>';
   document.querySelectorAll('.note-chip').forEach(ch=>ch.addEventListener('click',()=>{
+    document.querySelectorAll('.note-chip').forEach(o=>o.setAttribute('aria-pressed','false'));
+    ch.setAttribute('aria-pressed','true');
     const s=$('#sageLine'); s.textContent='🧑‍🔬 '+ch.dataset.sage; s.classList.add('show');
   }));
   // 지표
   $('#pLonge').innerHTML=`<span class="longe">${[0,1,2,3,4].map(i=>`<i class="${i<=p.longevity.level?'on':''}"></i>`).join('')}</span>${esc(p.longevity.label)}`;
   $('#pSillage').textContent=p.sillage;
   $('#pTpo').textContent=p.tpo;
-  // 조향사의 상상 (가능성의 언어 — 최대 2)
+  // 조향사의 상상 (가능성의 언어)
   $('#imagineBox').innerHTML=p.imagine.length
-    ? `<h3 class="sec">Perfumer's Imagination — 조향사의 상상</h3>`+p.imagine.map(t=>`<p class="imagine">${esc(t)}</p>`).join('')
+    ? `<h3 class="sec">조향사의 상상 <small>Perfumer's Imagination</small></h3>`+p.imagine.map(t=>`<p class="imagine">${esc(t)}</p>`).join('')
     : '';
-  $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+  R.scrollIntoView({behavior:scrollMode(),block:'start'});
 }
 /* v1.2 미니 에디터 (v1.3 리뷰 반영):
    - 삽입은 execCommand('insertText')로 → 브라우저 undo(Ctrl+Z) 보존 (value 직접 대입 금지)
@@ -347,10 +408,11 @@ function insertAtCursor(ta,text){
     const s=ta.selectionStart, ep=ta.selectionEnd;
     ta.value=ta.value.slice(0,s)+text+ta.value.slice(ep);
     ta.selectionStart=ta.selectionEnd=s+text.length;
+    syncGutter();
   }
 }
 let tabBypass=false;
-$('#code').addEventListener('keydown',function(e){
+ta.addEventListener('keydown',function(e){
   const ta=this;
   if(e.key==='Escape'){ tabBypass=true; return; }   // 다음 Tab 1회는 포커스 이동 허용
   if(e.key==='Tab'){
@@ -372,23 +434,24 @@ $('#code').addEventListener('keydown',function(e){
   }
 });
 $('#btnBrew').addEventListener('click',brew);
-$('#btnAgain').addEventListener('click',()=>{ $('#code').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
+$('#btnAgain').addEventListener('click',()=>{ ta.focus(); window.scrollTo({top:0,behavior:scrollMode()}); });
 
-/* 시향 노트 복사 */
+/* 시향 노트 복사 — v1.5: 무향(수수께끼의 원료)은 어코드·지표가 없으니 이름·평론만 (예전엔 p.accords가 없어 TypeError) */
 function copyText(){
   const p=last; if(!p||p.empty) return '';
-  const lines=['[오 드 코드 — 시향 노트]','향수명: '+p.name,'평론: '+p.review,
+  const lines=['[오 드 코드 — 시향 노트]','향수명: '+p.name,'평론: '+p.review];
+  if(!p.unscented) lines.push(
     '주요 어코드: '+p.accords.slice(0,4).map(a=>a.name+' '+a.score+'%').join(' · '),
-    '지속력: '+p.longevity.label+' / 잔향: '+p.sillage,'추천: '+p.tpo];
+    '지속력: '+p.longevity.label+' / 잔향: '+p.sillage,'추천: '+p.tpo);
   return lines.join('\n');
 }
 /* v1.4(2군): execCommand 폴백 — file://·구형 환경에서도 복사 동작 */
 function fallbackCopy(t){
-  const ta=document.createElement('textarea');
-  ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
-  document.body.appendChild(ta); ta.select();
+  const el=document.createElement('textarea');
+  el.value=t; el.style.position='fixed'; el.style.opacity='0';
+  document.body.appendChild(el); el.select();
   let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
-  ta.remove(); return ok;
+  el.remove(); return ok;
 }
 $('#btnCopy').addEventListener('click',function(){
   const t=copyText(); if(!t) return;
@@ -397,6 +460,7 @@ $('#btnCopy').addEventListener('click',function(){
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>done(true),()=>done(fallbackCopy(t)));
   else done(fallbackCopy(t));
 });
+showIdle();
 window.EDC_APP={brew,copyText};   // 프로브용
 })();
 </script>
