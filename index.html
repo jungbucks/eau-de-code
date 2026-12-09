@@ -254,6 +254,9 @@ footer p + p{margin-top:4px}
 
 <script src="notes.js"></script>
 <script src="engine.js"></script>
+<script src="docs/bottle-proposals-2026-12-05/bottle-a.js"></script>
+<script src="docs/bottle-proposals-2026-12-05/bottle-b.js"></script>
+<script src="docs/bottle-proposals-2026-12-05/bottle-c.js"></script>
 <script>
 'use strict';
 (function(){
@@ -307,37 +310,20 @@ document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=
   ta.value=EXAMPLES[+b.dataset.ex]; brew();
 }));
 
-/* 병 SVG — 연구실 시약병(유리 마개). 액체가 차오르는 것이 유일한 연출 */
-const LIQ_BOTTOM=210, LIQ_MAX=150;
-const BODY='M42 78 Q42 58 62 54 L62 42 L88 42 L88 54 Q108 58 108 78 L108 198 Q108 210 96 210 L54 210 Q42 210 42 198 Z';
-function bottleSVG(b){
-  return `<svg viewBox="0 0 150 220" aria-label="조향된 향수병" role="img">
-    <defs>
-      <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c1}"/><stop offset="1" stop-color="${b.c2}"/></linearGradient>
-      <clipPath id="body"><path d="${BODY}"/></clipPath>
-    </defs>
-    <circle cx="75" cy="20" r="13" fill="#DCE8E5" stroke="#8FB0AA" stroke-width="1.5"/>
-    <rect x="58" y="30" width="34" height="14" rx="3" fill="#C9DAD6" stroke="#8FB0AA" stroke-width="1.5"/>
-    <path d="${BODY}" fill="rgba(236,243,242,.7)" stroke="#8FB0AA" stroke-width="2"/>
-    <rect class="liq" x="38" y="${LIQ_BOTTOM}" width="74" height="0" fill="url(#liq)" clip-path="url(#body)"
-      style="transition:y 1.2s cubic-bezier(.22,1,.36,1),height 1.2s cubic-bezier(.22,1,.36,1)"/>
-    <rect x="48" y="84" width="5" height="108" rx="2.5" fill="rgba(255,255,255,.6)"/>
-    <rect x="52" y="118" width="46" height="56" rx="2" fill="#FFFFFF" stroke="#B9CFCB"/>
-    <text x="75" y="138" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#16201F" letter-spacing="1">EAU de</text>
-    <text x="75" y="153" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="700" fill="#16201F" letter-spacing="1.5">CODE</text>
-    <text x="75" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" fill="#0B5D57" id="bottleNo"></text>
-  </svg>`;
-}
-const EMPTY_GLASS={c1:'#D5E3E1',c2:'#C3D6D3',fill:0};
-function fillBottle(b){
-  const liq=document.querySelector('.liq');
-  const h=Math.round(LIQ_MAX*b.fill);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ liq.setAttribute('y',LIQ_BOTTOM-h); liq.setAttribute('height',h); }));
+/* 조향 엔진이 양수 점수순으로 돌려준 두 어코드로 실루엣을 고른다. */
+const EMPTY_GLASS={c1:'#D5E3E1', c2:'#C3D6D3', fill:0};
+const heavyAccords=new Set(['smoky','leather','woody','incense','amber','spicy']);
+const freshAccords=new Set(['aquatic','aldehyde','citrus','green','herbal']);
+function bottleFor(accords){
+  const [lead,second]=accords;
+  if(second && heavyAccords.has(lead.key) && heavyAccords.has(second.key)) return EauBottleA;
+  if(second && freshAccords.has(lead.key) && freshAccords.has(second.key)) return EauBottleC;
+  return EauBottleB;
 }
 
 /* 조향 전: 넓은 화면에서 오른쪽 기록지에 '빈 병'(사전의 EMPTY_BOTTLE 문구 그대로, 휴대폰에선 숨김) */
 function showIdle(){
-  $('#bottleBox').innerHTML=bottleSVG(EMPTY_GLASS);
+  $('#bottleBox').innerHTML=EauBottleB.bottleSVG(EMPTY_GLASS);
   $('#pName').textContent=EDC_NOTES.EMPTY_BOTTLE.name;
   $('#pReview').textContent=EDC_NOTES.EMPTY_BOTTLE.review;
 }
@@ -353,7 +339,7 @@ function brew(){
   R.classList.toggle('blank',!!(p.empty||p.unscented));
   R.classList.toggle('empty',!!p.empty);
   if(p.empty||p.unscented){
-    $('#bottleBox').innerHTML=bottleSVG(EMPTY_GLASS);
+    $('#bottleBox').innerHTML=EauBottleB.bottleSVG(EMPTY_GLASS);
     $('#pName').textContent=p.name;
     $('#pReview').textContent=p.review;
     $('#accords').innerHTML='';$('#pyramid').innerHTML='';$('#imagineBox').innerHTML='';
@@ -362,9 +348,10 @@ function brew(){
     return;
   }
   // 병 + 이름 + 평론
-  $('#bottleBox').innerHTML=bottleSVG(p.bottle);
+  const bottle=bottleFor(p.accords);
+  $('#bottleBox').innerHTML=bottle.bottleSVG(p.bottle);
   document.getElementById('bottleNo').textContent='No.'+(p.seed%99+1);
-  fillBottle(p.bottle);
+  bottle.fillBottle(p.bottle);
   $('#pName').textContent=p.name;
   $('#pReview').textContent='“'+p.review+'”';
   // 어코드 = 시향지 띠 (상위 6)

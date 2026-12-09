@@ -45,6 +45,17 @@ function textAudit(doc,win){
     &&!vis(doc.getElementById('btnCopy'),win)));
 
   // 스크롤 방식 기록(동작 줄이기 검사용)
+  for(const [shape,code] of [
+    ['a','def update():\n    global x\n    return x'],
+    ['c','total_price = 42\nprint(total_price)'],
+    ['b','print(42)'],
+    ['b','# greeting\nprint(42)'],
+  ]){
+    doc.getElementById('code').value=code;
+    doc.getElementById('btnBrew').click();
+    log('조합별 향수병 '+shape.toUpperCase()+' ('+code.split('\n')[0]+'): '+
+      !!doc.querySelector('#bottleBox .liq[class*="edc-'+shape+'-"]'));
+  }
   let scrollArg=null; const origSIV=R.scrollIntoView; R.scrollIntoView=function(o){ scrollArg=o; };
   doc.querySelector('[data-ex="1"]').click();          // 재귀의 밤
   await sleep(1500);
