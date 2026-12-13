@@ -1,0 +1,250 @@
+/* 본문 글꼴 = Pretendard 공식 서브셋(KS X 1001 한글 2,350자 + 라틴), fonts/ 동봉 · SIL OFL 1.1.
+   학교 PC에 Pretendard가 없어도 맑은 고딕으로 바뀌지 않게 파일로 싣는다(외부 요청 0, file:// 동작).
+   가족 이름을 따로 둬 언제나 이 파일로 그린다 — 서브셋에 없는 드문 글자만 설치된 Pretendard·맑은 고딕이 받는다.
+   쓰는 굵기만: 400 본문 · 600 어코드 이름·보조 버튼 · 700 버튼·소제목·향수 이름 · 800 첫 문장 */
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:400;font-display:swap;
+  src:url('fonts/Pretendard-Regular.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:600;font-display:swap;
+  src:url('fonts/Pretendard-SemiBold.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:700;font-display:swap;
+  src:url('fonts/Pretendard-Bold.subset.woff2') format('woff2')}
+@font-face{font-family:'Pretendard Subset';font-style:normal;font-weight:800;font-display:swap;
+  src:url('fonts/Pretendard-ExtraBold.subset.woff2') format('woff2')}
+
+:root{
+  --bg:#FDF9ED; --surface:#F3EAD2; --sheet:#FFFEF9;
+  --text:#262114; --mute:#6E6A5C; --border:#EAE0C6;
+  --accent:#2A7349; --accent-ink:#205638; --accent-wash:#E8EFDF;
+  --code-bg:#202A24; --code-text:#F2EFE3; --gutter:#A4B6A4;
+  --code-bar:#2C3930; --code-muted:#D0D9CB; --code-mint:#A5DFB4;
+  --string:#F8D79C; --keyword:#E9B5CC; --call:#8ED8F4;
+  --rule:#D1C6A9; --grid:rgba(120,91,36,.045); --page:72rem; --pad:32px;
+  /* 향수 이름·평론·상상 = 시스템 명조(따로 싣지 않음). 학교 PC에선 대개 바탕이 받는다. */
+  --serif:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo',Batang,'바탕',Georgia,serif;
+  --sans:'Pretendard Subset','Pretendard','Pretendard Variable','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --mono:'D2Coding','JetBrains Mono',Consolas,'Pretendard Subset',monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  color:var(--text);background:var(--bg);font:17px/1.75 var(--sans);
+  letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;
+  min-height:100dvh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;
+}
+body::before{
+  content:"";position:absolute;inset:0 0 auto;height:100dvh;pointer-events:none;z-index:-1;
+  background:linear-gradient(to right,var(--grid) 1px,transparent 1px),
+             linear-gradient(var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:linear-gradient(transparent 4%,black 28%,black 74%,transparent);
+}
+.symbols{position:absolute}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,label,footer span,.brand,nav,.tools,.examples,.actions,.card-foot,dialog header{
+  display:flex;align-items:center;gap:8px
+}
+button{
+  min-width:44px;min-height:44px;justify-content:center;padding:8px 12px;
+  font:600 15px/1.35 var(--sans);color:inherit;cursor:pointer;touch-action:manipulation;
+  background:none;border:1px solid transparent;border-radius:8px;
+}
+button:hover{background:var(--surface);color:var(--accent-ink)}
+button:active{opacity:.72}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible,.editor:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;top:0;left:16px;transform:translateY(-120%);background:var(--sheet);padding:8px;color:var(--accent-ink)}
+.skip:focus{transform:none}
+.mast,.bench,footer{width:min(var(--page),100% - 2 * var(--pad));margin-inline:auto}
+.mast,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mast{min-height:84px;border-bottom:1px solid var(--border)}
+.brand{font:600 30px/1 Georgia,'Times New Roman',serif;letter-spacing:-.03em;gap:12px}
+.brand i{font-weight:400;font-size:.87em}
+.brand .icon{width:38px;height:38px;color:var(--accent)}
+nav{gap:16px}
+nav button{padding-inline:8px}
+nav .icon{color:var(--accent-ink)}
+footer{margin-top:auto;border-top:1px solid var(--border);padding:20px 0 24px;color:var(--mute);font-size:14px}
+footer .icon,.tools .icon,.card-foot .icon{width:17px;height:17px}
+
+/* 처방전 */
+.bench{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:start;
+  gap:clamp(32px,5vw,80px);padding:clamp(32px,6vh,64px) 0;
+}
+.left.pinned{position:sticky;top:24px}
+.atelier{position:relative}
+.intro h1{font-size:clamp(40px,3.7vw,54px);line-height:1.19;font-weight:800;letter-spacing:-.02em}
+.intro p{color:var(--mute);margin-top:12px;font-size:18px}
+.cover{display:none}
+.examples{margin:24px 0 12px;flex-wrap:wrap}
+.examples>span{font-size:15px;font-weight:600;margin-right:4px}
+.examples button,.actions button,.card-foot button,.note-chip{
+  background:var(--sheet);border-color:var(--rule);padding-inline:16px
+}
+.examples button:before,.dot{
+  content:'';width:10px;height:10px;border-radius:50%;background:var(--c);flex:none
+}
+.examples button:hover,.actions button:hover,.card-foot button:hover,.note-chip:hover,
+.note-chip[aria-pressed=true],.examples button[aria-pressed=true]{
+  background:var(--accent-wash);color:var(--accent-ink);border-color:var(--accent)
+}
+.editor{color:var(--code-text);background:var(--code-bg);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -14px rgba(9,45,41,.24)}
+.tools{background:var(--code-bar);padding:2px 8px 2px 20px;color:var(--code-muted)}
+.tools label{font:600 15px var(--mono);color:var(--code-text);margin-right:auto}
+.tools label .icon{color:var(--code-mint);width:20px;height:20px}
+.tools button{font-size:14px;padding:4px 8px;font-weight:400}
+.tools button:hover{color:var(--sheet);background:var(--code-bg)}
+.tools button:focus-visible{outline-color:var(--code-mint);outline-offset:-3px}
+.source{display:flex;position:relative;--rail:3.4em;font-size:16px}
+.gutter,textarea,.syntax{
+  font:400 16px/1.75 var(--mono);letter-spacing:normal;white-space:pre;
+  font-variant-ligatures:none;tab-size:4;overflow:hidden;padding:16px;
+}
+.gutter{position:absolute;inset:0 auto 0 0;width:var(--rail);color:var(--gutter);text-align:right;
+  user-select:none;pointer-events:none;border-right:1px solid var(--code-bar)}
+textarea,.syntax{flex:1;min-width:0;margin-left:var(--rail);border:0}
+textarea{display:block;position:relative;overflow:auto;resize:vertical;background:transparent;outline:none!important;
+  min-height:168px;height:clamp(196px,24vh,260px);color:var(--code-text);caret-color:var(--sheet);color-scheme:dark}
+textarea::placeholder{color:var(--gutter)}
+.syntax{position:absolute;inset:0;pointer-events:none;user-select:none}
+.syntax:not(:empty)+textarea{-webkit-text-fill-color:transparent}
+textarea::selection{background:rgba(137,203,219,.36)}
+.comment{color:var(--gutter)}
+.str{color:var(--string)}
+.fn{color:var(--call)}
+.key{color:var(--keyword)}
+.builtin{color:var(--code-mint)}
+#editorHint{position:absolute;top:100%;left:0;font-size:14px;color:var(--mute);opacity:0;pointer-events:none}
+.editor:has(textarea:focus)+#editorHint{opacity:1}
+.primary{position:relative;width:100%;margin-top:16px;color:var(--sheet);background:var(--accent);
+  font-size:18px;font-weight:700;min-height:56px;border-radius:10px}
+.primary:hover{background:var(--accent-ink);color:var(--sheet)}
+.primary .icon{width:22px;height:22px}
+kbd{position:absolute;right:20px;font:400 14px var(--mono)}
+
+/* 그림과 병은 한 장으로 겹친다. 유리 바닥과 수채화의 지면을 맞춘다. */
+#result{min-width:0;outline:none;scroll-margin-top:24px}
+.still{position:relative;aspect-ratio:1;isolation:isolate;margin-inline:auto}
+.still::before,.still::after{content:'';position:absolute;bottom:4%;width:45%;height:90%;
+  background-size:100% 100%;background-repeat:no-repeat;z-index:-1;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 98%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent);
+  mask-composite:intersect}
+.still::before{left:5%}
+.still::after{right:5%;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 92%,transparent),linear-gradient(transparent,#000 4%,#000 97%,transparent)}
+.still>div{position:absolute;width:56%;bottom:3%;left:22%}
+.still svg{display:block;width:100%;height:auto}
+#result .still{width:min(100%,420px);mix-blend-mode:multiply}
+#result.idle .still{width:min(100%,clamp(440px,57vh,540px))}
+.caption{margin:16px auto 0}
+#pName{font:700 clamp(26px,2.25vw,34px)/1.35 var(--serif);text-wrap:balance;letter-spacing:-.01em}
+#pReview{font:17px/1.78 var(--serif);margin-top:12px}
+.idle .caption{text-align:center}
+.idle #pName{display:flex;align-items:center;justify-content:center;gap:16px;font-size:26px}
+.idle #pName::before,.idle #pName::after{content:'';background:var(--rule);width:44px;height:1px}
+.idle #pReview{font:16px/1.75 var(--sans);color:var(--mute);margin-top:8px}
+.idle .sheet-body,.idle .actions,.idle .card-foot,.blank .sheet-body,.empty .actions{display:none}
+.sec{margin:28px 0 12px;padding-top:20px;border-top:1px solid var(--rule);
+  font-size:20px;display:flex;align-items:baseline;justify-content:space-between}
+.sec small,.note-chip small,.pyr-hint,.meta dt{font-size:14px;color:var(--mute);font-weight:400}
+.accord{display:grid;grid-template-columns:88px 1fr 32px;gap:12px;align-items:center;margin:8px 0}
+.accord b{font-size:15px;font-weight:600}
+.strip{height:18px;background:var(--surface);display:flex;justify-content:end;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.fillbar{width:var(--level);background:var(--c);border-left:2px solid var(--text);transform-origin:right center;
+  transform:scaleX(0);transition:transform 280ms ease-out}
+.fillbar.ready{transform:scaleX(1)}
+.liq{transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+#mini .liq{transition:none}
+.num{font:15px var(--mono);text-align:right}
+.pyr-hint{margin:-8px 0 12px}
+.formula{width:100%;border-collapse:collapse}
+.formula th{width:72px;text-align:left;vertical-align:top;font:600 15px var(--sans);color:var(--accent-ink);padding-top:19px}
+.formula td{padding:6px 0}
+.chips,.card-foot{flex-wrap:wrap}
+.chips{display:flex;gap:8px}
+.note-chip{padding-inline:12px}
+.pyr-empty{display:block;font:16px/1.75 var(--serif);color:var(--mute);padding:8px 0}
+.sage-line.show{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px}
+.meta>div{display:grid;grid-template-columns:112px 1fr;align-items:baseline;padding:8px 0}
+.longe{display:inline-flex;gap:4px;margin-right:10px;vertical-align:middle}
+.longe i{width:16px;height:8px;background:var(--border);border-radius:2px}
+.longe i.on{background:var(--accent)}
+.imagine{font-family:var(--serif)}
+.card-foot,.actions{margin-top:20px;color:var(--accent-ink);flex-wrap:wrap}
+.actions .icon{width:17px;height:17px}
+/* 도감과 사용법 */
+dialog{margin:auto;width:min(540px,100% - 32px);max-height:85dvh;color:var(--text);border:0;border-radius:12px;
+  background:var(--sheet);padding:0 24px 24px;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(9,30,27,.45)}
+dialog header{position:sticky;top:0;z-index:10;justify-content:space-between;background:var(--sheet);padding:16px 0 12px}
+dialog h2{font-size:26px}
+dialog h3{font-size:18px;margin:20px 0 4px;color:var(--accent-ink)}
+dialog p{color:var(--mute)}
+dialog a{color:inherit}
+.credit{margin-top:24px;font-size:14px}
+#ingredients button{width:100%;justify-content:start;border-bottom-color:var(--border);border-radius:0;gap:12px;text-align:left}
+#ingredients code{font:14px var(--mono);margin-left:auto;color:var(--mute)}
+body:has(dialog[open]){overflow:hidden}
+@media(min-width:1024px) and (max-height:720px){
+  .mast{min-height:64px}
+  .bench{padding:24px 0 32px}
+  .intro h1{font-size:40px}
+  .examples{margin-top:16px}
+  textarea{height:176px}
+  #result.idle .still{width:396px}
+}
+@media(max-width:1023px){
+  .mast,.bench,footer{max-width:680px}
+  .bench{grid-template-columns:minmax(0,1fr);gap:32px}
+  .left.pinned{position:static}
+  #result.idle{display:none}
+  .intro{display:grid;grid-template-columns:1fr 37%;align-items:center}
+  .intro h1{align-self:end}
+  .intro p{align-self:start}
+  .intro p{grid-column:1}
+  .cover{display:block;grid-area:1/2/3/3;width:100%;mix-blend-mode:multiply}
+}
+@media(min-width:768px) and (max-width:1023px){
+  .bench{padding-top:24px}
+  .intro{grid-template-columns:1fr 32%}
+  .examples{margin-top:16px}
+}
+@media(max-width:767px){
+  :root{--pad:16px}
+  .mast{min-height:68px}
+  .brand{font-size:clamp(19px,5.3vw,26px);gap:6px}
+  .brand .icon{width:26px;height:26px}
+  nav{gap:8px}
+  nav button{font-size:14px;gap:4px;padding:0 2px}
+  nav .icon{width:16px;height:16px}
+  .bench{padding:24px 0 32px}
+  .intro h1{font-size:clamp(29px,7.8vw,42px);align-self:center}
+  .intro p{font-size:16px;grid-column:1/-1;margin-top:8px}
+  .cover{grid-row:1}
+  .examples{margin:16px 0 12px}
+  .examples>span{font-size:14px;margin:0}
+  .examples button,.actions button,.card-foot button{font-size:14px;padding:8px;gap:6px;flex-grow:1}
+  .source{--rail:2.4em}
+  .gutter,textarea,.syntax{padding-inline:10px}
+  .tools{padding-left:12px}
+  .primary{min-height:52px;margin-top:12px}
+  kbd{display:none}
+  footer{flex-wrap:wrap;padding:16px 0}
+  #result .still{width:min(82%,320px)}
+  .meta>div{grid-template-columns:1fr}
+  .formula th{width:58px}
+  dialog{padding:0 16px 20px}
+  #ingredients button{gap:6px;padding-inline:4px}
+  #ingredients code{max-width:56%;text-align:right}
+}
+@media(max-width:374px){
+  nav .icon,.examples>span{display:none}
+  .intro h1{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  .liq,.fillbar{transition:none}
+}
+@media(forced-colors:active){
+  .syntax{display:none}
+  .syntax:not(:empty)+textarea{-webkit-text-fill-color:currentColor}
+}
