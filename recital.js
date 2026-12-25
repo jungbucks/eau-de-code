@@ -8,7 +8,9 @@ const Recital=(()=>{
   const pauseButton=$('#pauseSong'), muteButton=$('#muteSong'), againButton=$('#replaySong'), info=$('#recitalInfo');
   const postcard=$('#savePostcard'), film=$('#saveFilm');
   const css=getComputedStyle(document.body);
-  const token=key=>css.getPropertyValue('--'+key).trim();
+  // 악보는 프레임마다 다시 그리므로 색과 글꼴 이름은 한 번만 읽어 둔다
+  const tokens={};
+  const token=key=>tokens[key]??=css.getPropertyValue('--'+key).trim();
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -24,18 +26,60 @@ const Recital=(()=>{
     hold(){ this.held=this.now(); this.running=false; }
   };
   let ac=null, band=null, volume=null, muted=false, cue=0, feeder=0;
+  // 컴퓨터에 따라 소리 장치가 처음 켜지는 데 몇 초가 걸린다. 그동안 장치의 시계는 멈춰 있다.
+  let still=0, flowing=false, patience=8, waiting=0, nap=0;
+  function device(){
+    if(ac) return true;
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio) return false;
+    try{ ac=new Audio({latencyHint:'playback'}); }catch{ return false; }
+    return true;
+  }
+  function rouse(){
+    flowing=false;
+    still=ac.currentTime;
+    ac.resume?.().catch?.(()=>{});
+  }
+  const flows=()=>flowing||=ac.state==='running' && ac.currentTime>still;
+  // 장치는 잠깐만 쉬어도 다시 켜는 데 몇 초가 걸릴 수 있다. 앱을 쓰는 동안은 깨워 두고 3분 동안 손대지 않으면 재운다.
+  function rest(){
+    clearTimeout(nap);
+    nap=setTimeout(()=>{ if(!band){ flowing=false; ac.suspend?.().catch?.(()=>{}); } },180000);
+  }
+  function warm(){
+    if(band||!device()) return;
+    if(ac.state!=='running') rouse();
+    rest();
+  }
+  for(const type of ['click','keydown']) document.addEventListener(type,warm,true);
+  // 악보와 소리를 함께 시작한다. 끝내 켜지지 않으면 소리 없이 흐른다.
+  function whenAwake(go){
+    clearInterval(waiting);
+    waiting=0;
+    if(!band||muted||!patience||flows()){ go(); return; }
+    const from=performance.now();
+    waiting=setInterval(()=>{
+      const spent=(performance.now()-from)/1000;
+      if(!flows() && !muted && spent<patience){
+        if(spent>.6) info.textContent='소리를 깨우고 있어요.';
+        return;
+      }
+      if(spent>=patience) patience=0;
+      clearInterval(waiting);
+      waiting=0;
+      if(spent>.6 && !reel) info.textContent='';
+      go();
+      if(document.hidden) pause(true);
+    },40);
+  }
   function openSound(){
-    if(!ac){
-      const Audio=window.AudioContext||window.webkitAudioContext;
-      if(!Audio) return false;
-      try{ ac=new Audio({latencyHint:'playback'}); }catch{ return false; }
-    }
+    if(!device()) return false;
     hushSound();
     band=Orchestra.create(ac);
     volume=ac.createGain();
     volume.gain.value=muted?0:1;
     band.output.connect(volume).connect(ac.destination);
-    ac.resume?.().catch?.(()=>{});
+    if(ac.state!=='running') rouse();
     return true;
   }
   function hushSound(){
@@ -45,16 +89,19 @@ const Recital=(()=>{
     band=volume=null;
     try{
       gain.gain.setTargetAtTime(0,ac.currentTime,.05);
-      setTimeout(()=>{ old.output.disconnect(); gain.disconnect(); },400);
+      setTimeout(()=>{
+        old.output.disconnect(); gain.disconnect();
+        if(!band) rest();
+      },400);
     }catch{}
   }
   function feed(){
     if(!band||!clock.running) return;
-    const t=clock.now();
-    while(cue<score.events.length && score.events[cue].t<t+.6){
+    const t=clock.now(), awake=flows();
+    while(cue<score.events.length && score.events[cue].t<t+(awake?.6:0)){
       const e=score.events[cue++];
-      // 잠든 탭에서 돌아왔을 때 놓친 음을 한꺼번에 쏟지 않는다
-      if(e.t>t-.25) band.play(e,ac.currentTime+Math.max(0,e.t-t));
+      // 장치가 아직 자고 있거나 잠든 탭에서 돌아왔을 때 놓친 음을 한꺼번에 쏟지 않는다
+      if(awake && e.t>t-.25) band.play(e,ac.currentTime+Math.max(0,e.t-t));
     }
   }
 
@@ -219,6 +266,8 @@ const Recital=(()=>{
   function tick(now){
     frame=0;
     if(!dialog.open||!score) return;
+    // 주사율이 높은 화면에서도 1초에 60~75번만 그린다
+    if(now-last<11.5){ frame=requestAnimationFrame(tick); return; }
     const dt=Math.min(.12,(now-last)/1000||.016);
     // 그래픽이 약한 컴퓨터: 한동안 느리면 물결 계산을 절반으로 줄인다
     strain=strain*.95+(now-last>30?.05:0);
@@ -273,7 +322,7 @@ const Recital=(()=>{
     shown=-1;
     ended=false;
     delete verse.dataset.at;
-    verse.textContent='향을 맡는 일을 옛글에서는 문향(聞香)이라고도 썼다. 들을 문, 향기 향.';
+    verse.textContent='향을 맡는 일을 문향(聞香)이라고도 한다. 들을 문, 향기 향.';
     verse.classList.add('prologue');
     refrain.textContent='';
     for(const li of listing.querySelectorAll('.now')) li.classList.remove('now');
@@ -282,7 +331,17 @@ const Recital=(()=>{
     pauseButton.hidden=false;
     setPause(false);
     dialog.dataset.scene='opening';
-    muteButton.hidden=!openSound();
+    const sound=openSound();
+    muteButton.hidden=!sound;
+    clock.running=false;
+    clock.held=-.35;
+    pauseButton.hidden=true;
+    ink.render();
+    draw(-.35);
+    whenAwake(start);
+  }
+  function start(){
+    pauseButton.hidden=false;
     clock.start(-.35);
     feed();
     feeder=setInterval(feed,120);
@@ -308,10 +367,13 @@ const Recital=(()=>{
     pauseButton.querySelector('use').setAttribute('href',on?'#play':'#pause');
   }
   function pause(on){
-    if(!score||ended||reel||on===!clock.running) return;
+    if(!score||ended||reel||waiting||on===!clock.running) return;
     setPause(on);
     if(on){ clock.hold(); ac?.suspend?.().catch?.(()=>{}); }
-    else{ ac?.resume?.().catch?.(()=>{}); clock.start(clock.held); wake(); }
+    else{
+      if(ac) rouse();
+      whenAwake(()=>{ clock.start(clock.held); wake(); });
+    }
   }
 
   /* ---------- 여닫기 ---------- */
@@ -365,6 +427,8 @@ const Recital=(()=>{
   }
   function close(){
     stopReel();
+    clearInterval(waiting);
+    waiting=0;
     cancelAnimationFrame(frame);
     frame=0;
     clock.hold();
