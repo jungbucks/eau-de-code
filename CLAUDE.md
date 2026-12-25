@@ -19,7 +19,7 @@
 | `fonts/` | Pretendard 서브셋 woff2 4굵기와 OFL 라이선스. 명조는 시스템 글꼴 | 낮음 |
 | `test/verify.mjs`, `test/pilot.mjs`, `test/probe.html` | 엔진과 원고 검산, 평론 통독, 1280·390·1366×640 브라우저 검사 | — |
 | `docs/lesson.html`, `tools/pack.mjs` | 인쇄용 수업 자료와 선택 사항인 교실 배포용 단일 HTML 도구 | — |
-| `docs/design-proposals-2026-11-14/` | 디자인 시안 3종 기록(B 채택) — 본 파일 아님 | — |
+| `docs/design-proposals-2026-11-14/` | 디자인 시안 3종 기록(B 채택) — 본 파일 아님. `docs/`는 이 PC에만 두고 저장소에는 올리지 않는다(.gitignore) | — |
 
 ## 검증 (수정 후 필수)
 
