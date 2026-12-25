@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>오 드 코드 — 코드 조향소</title>
-<meta name="description" content="파이썬 코드를 붙여넣으면 향수로 조향해 드립니다 — 코드의 향 피라미드, 어코드, 조향사 노트까지">
+<meta name="description" content="Python과 C 코드로 만드는 나만의 향수. 한 줄마다 향 한 방울, 노래 한 마디, 시 한 행이 돼요.">
 <meta name="theme-color" content="#FDF9ED">
 <link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="classroom.css">
+<link rel="stylesheet" href="recital.css">
 <link rel="stylesheet" href="botanicals.css">
 </head>
 <body>
@@ -31,25 +33,49 @@
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8q0 2 2 2"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M6 9l6 6 6-6M3 16v5h18v-5"/></symbol>
+    <symbol id="flacon" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM10 7v2l-5 2v8q0 2 2 2h10q2 0 2-2v-8l-5-2V7M9 14h6v3H9z"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="m6 4-4 4 4 4M2 8h16m0 4 4 4-4 4m4-4H6"/></symbol>
+    <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+    <symbol id="frame" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 6 6m-2-2 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M3 16v5h18v-5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M17 9h5m-2-2 2 2-2 2"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15 12-12a1.5 1.5 0 0 1 2 0l3 3a1.5 1.5 0 0 1 0 2L9 20l-6 1 1-6Zm10-10 5 5M4 15l5 5"/></symbol>
+    <symbol id="hear" viewBox="0 0 24 24"><path d="M9 18V6l11-2v11"/><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9ZM17 9.5l5 5m0-5-5 5"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M15 9h3v3h-3zM6 10h3M6 14h3"/></symbol>
+    <symbol id="blindfold" viewBox="0 0 24 24"><path d="M2 11q10-6 20 0-1 5-5 5-3 0-5-2-2 2-5 2-4 0-5-5ZM22 11l-1-4"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 6L20 6"/></symbol>
   </defs>
 </svg>
 <a class="skip" href="#bench">본문 바로가기</a>
 <header class="mast">
   <div class="brand"><svg class="icon" aria-hidden="true"><use href="#bloom"/></svg><span>Eau <i>de</i> Code</span></div>
   <nav aria-label="조향소 안내">
-    <button data-dialog="guide"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>향료 도감</button>
-    <button data-dialog="helpBox"><svg class="icon" aria-hidden="true"><use href="#help"/></svg>사용법</button>
+    <button data-dialog="guide" aria-label="향료 도감"><svg class="icon" aria-hidden="true"><use href="#book"/></svg><span><span class="qualifier">향료 </span>도감</span></button>
+    <button class="blind-entry" aria-label="블라인드 시향" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#blindfold"/></svg><span>블라인드 시향</span></button>
+    <button data-dialog="gallery" aria-label="우리 반 향수전"><svg class="icon" aria-hidden="true"><use href="#frame"/></svg><span><span class="qualifier">우리 반 </span>향수전</span></button>
+    <button data-dialog="helpBox" aria-label="사용법"><svg class="icon" aria-hidden="true"><use href="#help"/></svg><span>사용법</span></button>
   </nav>
 </header>
 <main id="bench" class="bench">
   <div class="left">
     <div class="intro">
       <h1>내 코드에서는<br>어떤 향이 날까?</h1>
-      <div class="still cover" aria-hidden="true"><div id="mini"></div></div>
-      <p>주석 한 줄은 꽃향기로, print 한 번은 시트러스로.</p>
+      <p id="hook">주석은 꽃향기, print는 시트러스. 한 줄마다 노래 한 마디와 시 한 행.</p>
     </div>
-    <section class="atelier" aria-label="파이썬 코드 조향">
+    <section class="atelier" aria-label="코드 조향">
       <div class="examples">
         <span>예시 시향</span>
         <button data-ex="0">첫인사</button>
@@ -58,33 +84,87 @@
       </div>
       <div class="editor">
         <div class="tools">
-          <label for="code"><svg class="icon" aria-hidden="true"><use href="#code-mark"/></svg>Python</label>
+          <div class="languages" role="group" aria-label="코드 언어">
+            <button data-lang="python" aria-pressed="true">Python</button>
+            <button data-lang="c" aria-pressed="false">C</button>
+          </div>
           <button id="restore" hidden><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>코드 복원</button>
           <button id="erase"><svg class="icon" aria-hidden="true"><use href="#clear"/></svg>비우기</button>
         </div>
         <div class="source">
+          <div class="marks" aria-hidden="true"></div>
           <pre class="gutter" aria-hidden="true">1</pre>
           <pre class="syntax" aria-hidden="true"></pre>
-          <textarea id="code" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="파이썬 코드" aria-describedby="editorHint" placeholder="# 내 파이썬 코드 붙여넣기"></textarea>
+          <textarea id="code" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Python 코드" aria-describedby="editorHint" placeholder="# 내 Python 코드 붙여넣기"></textarea>
         </div>
       </div>
       <p id="editorHint">Tab 들여쓰기 · Esc 후 Tab으로 입력창 나가기</p>
-      <button class="primary" id="btnBrew" aria-keyshortcuts="Control+Enter Meta+Enter"><svg class="icon" aria-hidden="true"><use href="#dropper"/></svg>조향하기<kbd>Ctrl + Enter</kbd></button>
+      <div class="brew-row">
+      <button class="primary" id="btnBrew" aria-haspopup="dialog" aria-keyshortcuts="Control+Enter Meta+Enter"><svg class="icon" aria-hidden="true"><use href="#dropper"/></svg><span>조향하기</span><kbd>Ctrl + Enter</kbd></button>
+      <button id="btnHear" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#hear"/></svg><span>향 듣기</span></button>
+      </div>
     </section>
   </div>
 
-  <section id="result" class="idle" aria-labelledby="pName" tabindex="-1">
+  <div class="cover">
+    <div class="still" data-lead="idle" data-second="idle" aria-hidden="true"><div id="mini"></div></div>
+    <div role="status" aria-atomic="true">
+      <div class="bottle-label"></div>
+      <p id="previewHint"></p>
+    </div>
+    <div class="origins">
+      <div id="scentLinks" role="group" aria-label="향이 난 코드 줄 보기"></div>
+      <p id="sourceHint" role="status"></p>
+    </div>
+  </div>
+</main>
+<footer>
+  <div><span><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>코드는 이 기기에서만 분석됩니다.</span>
+    <button data-dialog="handover" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#person"/></svg>다음 학생에게</button>
+    <button class="blind-entry small-only" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#blindfold"/></svg>블라인드 시향</button>
+  </div>
+  <span>© 2026 Eau de Code</span>
+</footer>
+
+<dialog id="result" aria-labelledby="resultTitle pName" aria-describedby="pReview">
+  <header>
+    <h2 id="resultTitle"></h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="reveal">
     <div class="still"><div id="bottleBox"></div></div>
-    <div class="caption" aria-live="polite" aria-atomic="true">
-      <h2 id="pName"></h2>
-      <p id="pReview"></p>
+    <div class="caption">
+      <h3 id="pName"></h3>
+      <div class="impression">
+        <p id="pReview"></p>
+        <button id="editReview" aria-label="내 시향평 쓰기" aria-haspopup="dialog" title="내 시향평 쓰기"><svg class="icon" aria-hidden="true"><use href="#pencil"/></svg></button>
+      </div>
+      <ul id="topNotes" aria-label="향의 세 단계"></ul>
+      <div id="origin">
+        <div class="origin-head">
+          <p id="originText"></p>
+          <div id="traceNav" role="group" aria-label="이 향이 난 다른 줄" hidden>
+            <button id="prevOrigin" aria-label="이전 줄"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
+            <span id="traceCount"></span>
+            <button id="nextOrigin" aria-label="다음 줄"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+        </div>
+        <div class="trace" aria-live="polite" aria-atomic="true">
+          <button id="goLine" title="편집기에서 이 줄 보기"><span id="originLine"></span><svg class="icon" aria-hidden="true"><use href="#go"/></svg></button>
+          <code id="originCode"></code>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnRecital" class="dark" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#hear"/></svg>이 향 듣기</button>
+        <button id="btnSave" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>PNG 저장</button>
+        <button id="btnCopy"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span role="status">시향 노트 복사</span></button>
+      </div>
     </div>
-    <div class="actions">
-      <button id="btnSave"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span role="status">시향 카드 저장</span></button>
-      <button id="btnCopy"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span role="status">시향 노트 복사</span></button>
-    </div>
-    <div class="sheet-body">
-      <h3 class="sec">주요 어코드 <small>향의 세기 (%)</small></h3>
+  </div>
+  <details class="sheet-body">
+      <summary>조향 노트 자세히 보기</summary>
+      <p id="longReview"></p>
+      <h3 class="sec">주요 어코드 <small>향의 세기</small></h3>
       <div id="accords"></div>
       <h3 class="sec">향 피라미드</h3>
       <p class="pyr-hint">향을 고르면 어떤 코드에서 피어났는지 알 수 있어요.</p>
@@ -96,17 +176,249 @@
         <div><dt>어울리는 순간</dt><dd id="pTpo"></dd></div>
       </dl>
       <div id="imagineBox"></div>
-    </div>
-    <div class="card-foot">
-      <button id="btnAgain"><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>다시 조향하기</button>
-    </div>
-  </section>
-</main>
-<footer>
-  <span><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>코드는 이 기기에서만 분석됩니다.</span>
-  <span>© 2026 Eau de Code</span>
-</footer>
+  </details>
+  <div class="card-foot">
+    <button id="btnStudy" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#compare"/></svg><span>한 줄 실험</span></button>
+    <button id="btnAgain"><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>코드로 돌아가기</button>
+  </div>
+</dialog>
 
+<dialog id="recital" aria-labelledby="recitalTitle" aria-describedby="recitalLength">
+  <header>
+    <div class="playing-now"><h2 id="recitalTitle"></h2><span id="recitalLength"></span></div>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div id="stage">
+    <div id="water"></div>
+    <canvas id="staff" role="img" aria-label="코드를 옮긴 수채화 악보"></canvas>
+    <div id="titleCard"><div class="still" aria-hidden="true"><div id="openingBottle"></div></div><p><b></b><span></span></p></div>
+  </div>
+  <div class="player">
+    <button id="pauseSong" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg><span>잠깐 멈춤</span></button>
+    <button id="replaySong"><svg class="icon" aria-hidden="true"><use href="#replay"/></svg><span>처음부터 듣기</span></button>
+    <button id="muteSong" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#sound"/></svg><span>소리 끄기</span></button>
+    <p id="recitalInfo" role="status"></p>
+  </div>
+  <div id="reading">
+    <div class="window" aria-hidden="true"><ol id="listing"></ol></div>
+    <div class="spoken"><p id="verse" role="status"></p><p id="refrain"></p></div>
+  </div>
+  <div id="afterglow" hidden>
+    <div class="signature">
+      <h3 id="afterName"></h3>
+      <p id="afterLine"></p>
+      <div class="actions">
+        <button id="savePostcard" class="dark"><svg class="icon" aria-hidden="true"><use href="#card"/></svg>엽서로 간직하기</button>
+        <button id="saveFilm"><svg class="icon" aria-hidden="true"><use href="#film"/></svg>영상으로 간직하기</button>
+      </div>
+      <p id="afterNote"></p>
+    </div>
+    <ol id="poem" aria-label="코드에서 옮긴 시" tabindex="0"></ol>
+  </div>
+  <div id="riddle" hidden>
+    <div class="riddle-head">
+      <div><h3 id="riddleAsk"></h3><p id="riddleClue"></p><p id="riddleTell" role="status" hidden></p></div>
+      <button id="riddleNext" class="dark" hidden><span>다음 향</span><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+    </div>
+    <div id="riddleCodes" role="group" aria-label="어느 코드의 노래일까"></div>
+  </div>
+  <div id="postcardShelf" aria-hidden="true"></div>
+</dialog>
+
+<dialog id="reviewEditor" aria-labelledby="reviewHeading">
+  <header>
+    <h2 id="reviewHeading">내 시향평 한 줄</h2>
+    <button aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <form id="reviewForm" autocomplete="off">
+    <label for="myReview">이 향을 친구에게 어떻게 소개할까요?</label>
+    <input type="text" id="myReview" maxlength="1024" spellcheck="false" aria-describedby="reviewCount reviewHint" autofocus>
+    <div class="review-info">
+      <p id="reviewHint">시향평을 담은 PNG와 전시에도 이 글이 보여요. 다른 코드로 조향하면 내 문장은 지워져요.</p>
+      <span id="reviewCount"></span>
+    </div>
+    <div class="actions">
+      <button id="restoreReview" type="button">원래 시향평으로</button>
+      <button id="writeReview" type="submit" class="dark">이 문장 담기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="studyDialog" aria-labelledby="studyTitle">
+  <header>
+    <h2 id="studyTitle">두 향 나란히</h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="formats" id="studyModes" role="group" aria-label="비교할 향">
+    <button data-study="previous" aria-pressed="false">직전 향과 비교</button>
+    <button data-study="trial" aria-pressed="true">한 줄 실험</button>
+  </div>
+  <div id="trialKinds" role="group" aria-label="한 줄 더해 보기">
+    <button data-trial="floral" aria-pressed="true">주석 한 줄</button>
+    <button data-trial="citrus" aria-pressed="false">출력 한 번</button>
+    <button data-trial="powdery" aria-pressed="false">빈 줄 하나</button>
+  </div>
+  <div class="pair">
+    <figure>
+      <p></p>
+      <div class="still"><div></div></div>
+      <figcaption></figcaption>
+    </figure>
+    <figure>
+      <p></p>
+      <div class="still"><div></div></div>
+      <figcaption></figcaption>
+    </figure>
+  </div>
+  <div class="change-list" aria-live="polite" aria-atomic="true">
+    <ul id="differences"></ul>
+    <p id="similar" hidden>향과 진하기가 그대로예요. 같은 향에 다른 이름표를 달 수도 있어요.</p>
+  </div>
+  <div id="trialNote">
+    <div><code id="trialSnippet"></code><p id="trialMessage"></p></div>
+    <button id="applyTrial" class="dark"><svg class="icon" aria-hidden="true"><use href="#add"/></svg>이 줄 넣기</button>
+  </div>
+  <p id="historyNote" hidden></p>
+</dialog>
+
+<dialog id="printDialog" aria-labelledby="printTitle">
+  <header>
+    <h2 id="printTitle"><svg class="icon" aria-hidden="true"><use href="#bloom"/></svg>시향지 미리보기</h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="formats" role="group" aria-label="PNG 종류">
+    <button data-format="basic" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#flacon"/></svg>기본 · 향수병</button>
+    <button data-format="exhibit" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#code-mark"/></svg>전시용 · 코드 포함</button>
+  </div>
+  <details id="scopePanel" hidden>
+    <summary>전시할 코드 고르기 <span id="scopeSummary"></span></summary>
+    <div class="code-options">
+      <div class="range">
+        <label>시작 행<input id="firstLine" type="number" min="1" inputmode="numeric" required></label>
+        <label>끝 행<input id="lastLine" type="number" min="1" inputmode="numeric" required></label>
+        <button id="allLines">전체</button>
+      </div>
+      <div class="masks">
+        <label class="with-notes"><input id="hideComments" type="checkbox">주석 가리기</label>
+        <label class="with-notes"><input id="hideStrings" type="checkbox">문자열 가리기</label>
+      </div>
+    </div>
+    <p id="rangeError" role="alert" hidden></p>
+    <pre id="proof" aria-label="전시할 코드" tabindex="0"></pre>
+    <div class="proof-foot">
+      <p>원래 코드는 그대로예요. 변수명과 숫자에 이름이나 학번이 남아 있을 수 있어요.</p>
+      <button id="confirmScope" class="dark">시향지 보기</button>
+    </div>
+  </details>
+  <button id="printPreview" class="expand-paper" aria-haspopup="dialog" aria-label="시향지 크게 보기"></button>
+  <div class="paging" hidden>
+    <button id="prevPage">이전</button><span id="pageCount" role="status"></span><button id="nextPage">다음</button>
+  </div>
+  <div class="print-foot">
+    <div>
+      <label class="with-notes"><input id="withNotes" type="checkbox">향수 이름과 시향평, 향 노트 함께 담기</label>
+      <p id="printInfo" role="status"></p>
+    </div>
+    <div class="paper-actions">
+      <button id="printAll" hidden><svg class="icon" aria-hidden="true"><use href="#print"/></svg><span>인쇄</span></button>
+      <button id="downloadCard" disabled><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>PNG 내려받기</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="gallery" aria-labelledby="galleryHeading">
+  <header>
+    <h2 id="galleryHeading">우리 반 향수전</h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div id="invitation">
+    <div class="parade" aria-hidden="true"></div>
+    <h3>같은 교실, 저마다 다른 향.</h3>
+    <p>친구들의 시향지 PNG를 모으면<br>한 장에 2점, 4점, 6점씩 걸 수 있어요.</p>
+  </div>
+  <div id="hanging" hidden>
+    <div class="gallery-desk">
+      <button id="wallPreview" class="expand-paper" aria-haspopup="dialog" aria-label="전시 포스터 크게 보기"></button>
+      <div class="wall-nav">
+        <div class="paging" id="wallPaging" hidden>
+          <button id="wallPrev" aria-label="이전 장"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
+          <span id="wallCount" role="status"></span>
+          <button id="wallNext" aria-label="다음 장"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+        <button id="present" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg>한 점씩 보기</button>
+      </div>
+    </div>
+    <div class="gallery-controls">
+      <label for="galleryTitle">전시 제목</label>
+      <input type="text" id="galleryTitle" autocomplete="off" maxlength="28" placeholder="우리 반 향수전">
+      <div class="density">
+        <span>한 장에</span>
+        <div role="group" aria-label="한 장에 넣을 작품 수">
+          <button data-count="2" aria-pressed="false">2점</button>
+          <button data-count="4" aria-pressed="true">4점</button>
+          <button data-count="6" aria-pressed="false">6점</button>
+        </div>
+      </div>
+      <div class="roll-heading">
+        <h3 id="rollTitle">작품 순서</h3>
+        <button id="clearArt"><svg class="icon" aria-hidden="true"><use href="#clear"/></svg>모두 빼기</button>
+      </div>
+      <ol id="roll" aria-labelledby="rollTitle"></ol>
+      <div class="paper-actions">
+        <button id="printWall"><svg class="icon" aria-hidden="true"><use href="#print"/></svg><span>전체 인쇄</span></button>
+        <button id="wallSave" class="dark"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>PNG 저장</span></button>
+      </div>
+      <p id="wallInfo" role="status"></p>
+    </div>
+  </div>
+  <div class="gallery-import">
+    <input type="file" accept="image/png,.png" multiple hidden id="chooseArt">
+    <button id="importArt" class="dark"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg><span>PNG 가져오기</span></button>
+    <button id="exampleArt">예시 4점으로 보기</button>
+    <button id="ownArt" hidden><svg class="icon" aria-hidden="true"><use href="#add"/></svg>방금 만든 향 담기</button>
+    <button data-dialog="handover" aria-haspopup="dialog" hidden><svg class="icon" aria-hidden="true"><use href="#person"/></svg>다음 학생에게</button>
+    <button id="undoArt" hidden><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>되돌리기</button>
+  </div>
+  <p id="galleryMessage" role="status"></p>
+  <p id="galleryHint">PNG를 이곳에 끌어 놓아도 돼요. 작품은 이 기기에서만 열리며 새로고침하면 사라져요.</p>
+</dialog>
+
+<dialog id="showArt" aria-labelledby="showTitle">
+  <header>
+    <h2 id="showTitle"></h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <button id="projection" class="expand-paper" aria-haspopup="dialog" aria-label="이 작품 확대"></button>
+  <div class="wall-nav">
+    <button id="showPrev" aria-label="이전 작품"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
+    <p id="showCaption" aria-live="polite"></p>
+    <button id="showNext" aria-label="다음 작품"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+  </div>
+</dialog>
+<dialog id="loupe" aria-labelledby="loupeTitle">
+  <header>
+    <h2 id="loupeTitle">크게 보기</h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div id="lightTable" tabindex="0" role="region" aria-label="확대된 그림"></div>
+  <div class="zoom-controls">
+    <button id="zoomLess" aria-label="축소">−</button>
+    <span id="zoomScale" role="status"></span>
+    <button id="zoomMore" aria-label="확대">+</button>
+    <button id="zoomFit">화면에 맞추기</button>
+  </div>
+</dialog>
+<dialog id="handover" aria-labelledby="handoverHeading" aria-describedby="handoverExplain">
+  <header>
+    <h2 id="handoverHeading">다음 학생에게 자리를 넘길까요?</h2>
+    <button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <p id="handoverExplain">Python과 C에 쓴 코드, 복원본, 비교 기록이 지워져요. 지운 코드는 되살릴 수 없어요.</p>
+  <p>‘우리 반 향수전’에 걸어 둔 작품과 별칭은 그대로 남아요.</p>
+  <div class="actions">
+    <button id="keepDesk">취소</button>
+    <button id="newDesk" class="dark">코드 지우고 새로 시작</button>
+  </div>
+</dialog>
 <dialog id="guide" aria-labelledby="guideTitle">
   <header><h2 id="guideTitle">향료 도감</h2><button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></header>
   <p>향료를 고르면 그 향을 내는 짧은 코드로 시향할 수 있어요.</p>
@@ -115,20 +427,48 @@
 <dialog id="helpBox" aria-labelledby="helpTitle">
   <header><h2 id="helpTitle">사용법</h2><button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></header>
   <h3>코드 한 조각으로 나만의 향수 만들기</h3>
-  <p>파이썬 코드를 쓰거나 붙여 넣고 ‘조향하기’를 누르면 향수 이름과 시향 노트가 나와요. 예시를 고르면 곧바로 향수가 완성됩니다.</p>
+  <p>Python이나 C를 고르고 코드를 붙여 넣은 뒤 ‘조향하기’를 누르면 향수병과 시향 노트가 나와요. 예시를 고르면 곧바로 향수가 완성됩니다. 언어를 바꿔도 새로고침 전까지는 각자 쓰던 코드가 남아요.</p>
   <h3>한 줄을 바꾸면 무슨 향이 날까?</h3>
+  <p>코드에 향료가 더해지면 병에 한 방울씩 떨어져요. 조향 중에 버튼을 한 번 더 누르면 바로 완성됩니다. 향의 세기는 각 재료가 얼마나 두드러지는지 나타내요.</p>
   <p>같은 코드는 언제나 같은 향수가 돼요. 주석을 한 줄 더하고 다시 조향하면 꽃향기가 얼마나 짙어졌는지 시향지에서 비교할 수 있어요. 향 피라미드에서 향을 누르면 조향사의 해설이 열립니다.</p>
+  <p>향 이름을 가리키거나 누르면 그 향이 난 줄에 색이 들어와요. 시향지의 화살표로 여러 줄을 넘겨 볼 수 있고 행 번호를 누르면 그 줄로 돌아가요. 파우더리는 코드 사이에 남겨 둔 빈 줄에서 피어납니다.</p>
+  <h3>두 병 나란히 시향하기</h3>
+  <p>첫 시향지의 ‘한 줄 실험’에서 주석, 출력, 빈 줄을 하나씩 더해 볼 수 있어요. ‘이 줄 넣기’를 누를 때만 편집기에 들어갑니다. 다음 편집을 시작하기 전까지 ‘실험 전으로’가 보여요. 같은 언어로 다른 코드를 조향하면 ‘두 향 비교’에서 직전 향과 달라진 점도 보여요.</p>
+  <h3>향을 듣는 법</h3>
+  <p>향을 맡는 일을 문향(聞香)이라고도 해요. 들을 문, 향기 향. ‘향 듣기’를 누르면 코드가 한 줄에 한 마디씩 노래와 물감과 시로 바뀌어요.</p>
+  <p>같은 줄도 안쪽으로 들여 쓸수록 음이 높아져요. 빈 줄은 쉼표, 자기를 다시 부르는 함수는 메아리가 돼요. for와 while의 몸통은 후렴이라 되풀이되고, range(3)이면 세 번 돌아와요. 후렴은 네 번까지만 불러요.</p>
+  <p>코드를 실행하지는 않아요. 위에서 아래로 읽는 순서대로 연주해요. 소리를 끄고 악보와 시만 봐도 돼요. 노래가 끝나면 엽서나 영상으로 간직할 수 있고, 시에는 함수와 변수 이름이 들어가요.</p>
+  <p>‘블라인드 시향’에서는 코드를 가린 노래를 듣고 세 코드 가운데 하나를 골라요.</p>
   <h3>병을 둘러싼 그림 읽기</h3>
   <p>왼쪽 그림은 가장 진한 향, 오른쪽 그림은 두 번째 향이에요. 향이 하나라면 양쪽 모두 그 향을 그려요. 빈 병과 무향에는 금빛 리본이 남습니다.</p>
   <h3>편집기 단축키</h3>
-  <p>Tab은 네 칸 들여쓰기, 콜론 뒤 Enter는 자동 들여쓰기입니다. Esc 다음 Tab으로 입력창을 벗어나고, Ctrl 또는 ⌘와 Enter를 함께 누르면 바로 조향해요.</p>
+  <p>Tab은 네 칸 들여쓰기예요. Python의 콜론이나 C의 여는 중괄호 뒤에서 Enter를 누르면 자동으로 들여써요. Esc 다음 Tab으로 입력창을 벗어나고, Ctrl 또는 ⌘와 Enter를 함께 누르면 바로 조향해요.</p>
+  <h3>교실에 걸어 두는 시향지</h3>
+  <p>향 이름 아래 연필을 누르면 32자까지 내 시향평을 쓸 수 있어요. 내가 쓴 글은 시향 노트 복사, 시향평을 포함한 PNG와 ‘방금 만든 향 담기’에 반영돼요. 다른 코드로 조향하기 전에 저장할 수 있어요.</p>
+  <p>‘PNG 저장’에서 기본을 고르면 향수병 그림이, 전시용을 고르면 향수병과 코드가 나란히 담겨요. 전시용은 한 장씩 PNG로 저장하거나 전체를 A4에 인쇄할 수 있어요.</p>
+  <p>‘전시할 코드 고르기’에서 시작 행과 끝 행을 정하고, 주석이나 따옴표 안의 글을 가릴 수 있어요. 삼중 따옴표는 두 경우 모두 가려져요. 이름과 학번이 남아 있는지 원고에서 한 번 더 확인할 수 있어요.</p>
+  <h3>우리 반 향수전</h3>
+  <p>모아 둔 시향지 PNG 여러 장을 불러오거나, 한 컴퓨터에서 차례로 조향하고 ‘방금 만든 향 담기’로 코드 없이 한 병씩 모을 수 있어요. 작품에 붙일 별칭을 적고 화살표로 순서를 바꿔요. 파일명은 인쇄물에 나오지 않아요.</p>
+  <p>가로 시향지는 한 장에 2점일 때 코드가 잘 보여요. ‘한 점씩 보기’에서는 좌우 방향키로 작품을 넘겨요. 탭을 닫거나 새로고침하면 모아 둔 작품들이 사라집니다.</p>
+  <p>기기를 함께 쓰는 날에는 ‘다음 학생에게’로 양쪽 언어의 코드와 비교 기록을 지울 수 있어요. 전시한 작품은 그림 속 글까지 그대로 남아요.</p>
   <p class="credit">코드는 실행하거나 전송하지 않아요.<br>글꼴 <a href="fonts/OFL-Pretendard.txt" target="_blank" rel="noopener">Pretendard © 길형진 · SIL OFL 1.1</a></p>
 </dialog>
 
 <script src="notes.js"></script>
 <script src="engine.js"></script>
+<script src="source.js"></script>
+<script src="study.js"></script>
 <script src="bottles.js"></script>
+<script src="comparison.js"></script>
+<script src="paper.js"></script>
 <script src="card.js"></script>
+<script src="wall.js"></script>
+<script src="gallery.js"></script>
+<script src="score.js"></script>
+<script src="sound.js"></script>
+<script src="ink.js"></script>
+<script src="recital.js"></script>
+<script src="blind.js"></script>
 <script src="workbench.js"></script>
 </body>
 </html>

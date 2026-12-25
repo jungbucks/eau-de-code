@@ -38,13 +38,15 @@ function textAudit(doc,win){
   const R=doc.getElementById('result');
   const reduce=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 조향 전: 넓은 화면 오른쪽 기록지 = 빈 병(사전 EMPTY_BOTTLE 문구 그대로), 휴대폰에선 숨김
-  log('조향 전 빈 병 기록지(사전 문구): '+(R.classList.contains('idle')&&vis(R,win)
-    &&doc.getElementById('pName').textContent===win.EDC_NOTES.EMPTY_BOTTLE.name
-    &&doc.getElementById('pReview').textContent===win.EDC_NOTES.EMPTY_BOTTLE.review
+  const close=()=>R.querySelector('header button').click();
+  const brewButton=doc.getElementById('btnBrew');
+  const finish=()=>{if(brewButton.classList.contains('is-mixing')) brewButton.click();};
+  log('조향 전 빈 병과 닫힌 모달: '+(!R.open && vis(doc.querySelector('#mini svg'),win)
+    &&doc.querySelector('.bottle-label').textContent===win.EDC_NOTES.EMPTY_BOTTLE.name
+    &&doc.getElementById('previewHint').textContent===win.EDC_NOTES.EMPTY_BOTTLE.review
     &&!vis(doc.getElementById('btnCopy'),win)));
 
-  // 스크롤 방식 기록(동작 줄이기 검사용)
+  let focusOK=true;
   for(const [shape,code] of [
     ['a','def update():\n    global x\n    return x'],
     ['c','total_price = 42\nprint(total_price)'],
@@ -52,15 +54,20 @@ function textAudit(doc,win){
     ['b','# greeting\nprint(42)'],
   ]){
     doc.getElementById('code').value=code;
-    doc.getElementById('btnBrew').click();
+    brewButton.focus();
+    brewButton.click();
+    finish();
+    focusOK=focusOK && R.matches(':modal') && doc.activeElement===R.querySelector('header button');
     log('조합별 향수병 '+shape.toUpperCase()+' ('+code.split('\n')[0]+'): '+
       !!doc.querySelector('#bottleBox .liq[class*="edc-'+shape+'-"]'));
+    close();
+    focusOK=focusOK && !R.open && doc.activeElement===brewButton;
   }
-  let scrollArg=null; const origSIV=R.scrollIntoView; R.scrollIntoView=function(o){ scrollArg=o; };
+  log('조향 모달 열기·닫기와 초점 복귀: '+focusOK);
   doc.querySelector('[data-ex="1"]').click();          // 재귀의 밤
   await sleep(1500);
-  R.scrollIntoView=origSIV;
-  log('결과 카드 표시: '+(!R.classList.contains('idle')&&vis(doc.querySelector('.sheet-body'),win)&&vis(doc.getElementById('btnCopy'),win)));
+  log('완성된 향과 접힌 상세 노트: '+(R.open && !doc.querySelector('.sheet-body').open && doc.querySelectorAll('#topNotes li').length===3 && vis(doc.getElementById('btnCopy'),win)));
+  doc.querySelector('summary').click();
   log('향수명 형식: '+/No\.\d+/.test(doc.getElementById('pName').textContent));
   log('어코드 바 렌더: '+(doc.querySelectorAll('.fillbar').length>=3));
   const muskChip=[...doc.querySelectorAll('.note-chip')].find(c=>c.textContent.includes('머스크'));
@@ -71,14 +78,13 @@ function textAudit(doc,win){
   const chips=[...doc.querySelectorAll('.note-chip')];
   log('누른 노트 칩만 aria-pressed=true: '+(muskChip.getAttribute('aria-pressed')==='true'&&chips.filter(c=>c.getAttribute('aria-pressed')==='true').length===1));
   log('행 번호 = 코드 줄 수: '+(doc.querySelector('.gutter').textContent.split('\n').length===doc.getElementById('code').value.split('\n').length));
-  // 동작 줄이기: 켜지면 부드러운 스크롤·띠/병 전환 끔, 꺼져 있으면 그대로
+  // 동작 줄이기: 시향지와 병의 전환 끔
   const fbT=win.getComputedStyle(doc.querySelector('.fillbar')).transitionDuration, liqT=win.getComputedStyle(doc.querySelector('#bottleBox .liq')).transitionDuration;
-  log('동작 줄이기 존중('+(reduce?'켜짐':'꺼짐')+'): '+(scrollArg&&(reduce
-    ? scrollArg.behavior==='auto'&&/^0s(, 0s)*$/.test(fbT)&&/^0s(, 0s)*$/.test(liqT)
-    : scrollArg.behavior==='smooth'&&fbT!=='0s'&&liqT!=='0s')));
+  log('동작 줄이기 존중('+(reduce?'켜짐':'꺼짐')+'): '+(reduce
+    ? /^0s(, 0s)*$/.test(fbT)&&/^0s(, 0s)*$/.test(liqT)
+    : fbT!=='0s'&&liqT!=='0s'));
   const artwork=doc.querySelector('#result .still');
-  const matchesPair=(left,right)=>[...doc.querySelectorAll('.still')].every(el=>
-    el.dataset.lead===left && el.dataset.second===right);
+  const matchesPair=(left,right)=>artwork.dataset.lead===left && artwork.dataset.second===right;
   log('재귀의 밤은 머스크와 시트러스 그림: '+matchesPair('musk','citrus'));
   // 넓은 화면 결과 상태 — 글자 대비·크기
   const A=textAudit(doc,win);
@@ -86,12 +92,11 @@ function textAudit(doc,win){
   const mirror=doc.querySelector('.syntax');
   log('코드 색상 레이어가 입력 원문과 일치: '+(mirror.textContent===doc.getElementById('code').value+'\n' && mirror.querySelector('.key')!==null));
   log('글자 14px 이상(최소 '+A.minFs+'px, 본문 '+win.getComputedStyle(doc.getElementById('pReview')).fontSize+'): '+(A.small.length===0)+(A.small.length?' '+A.small.slice(0,8).join(' '):''));
-  // 처방전 붙박이: 1280×800에선 결과를 읽어 내려가도 조향 버튼이 화면 안
-  win.scrollTo(0,700); await sleep(100);
-  const br=doc.getElementById('btnBrew').getBoundingClientRect();
-  log('넓은 화면 결과 읽는 중에도 조향 버튼 보임: '+(br.top>=0&&br.bottom<=win.innerHeight));
-  win.scrollTo(0,0);
+  R.scrollTop=R.scrollHeight;
+  const br=R.querySelector('header button').getBoundingClientRect();
+  log('노트 끝에서도 닫기 버튼 보임: '+(br.top>=R.getBoundingClientRect().top && br.bottom<=win.innerHeight));
   log('시향 노트 복사 텍스트: '+(win.EDC_APP.copyText().includes('향수명')));
+  close();
   // v1.5: 무향(수수께끼의 원료) 결과에서도 복사 버튼이 오류 없이 동작 — 예전엔 없는 p.accords로 TypeError
   {
     const errs=[]; const onErr=e=>errs.push(e.message); win.addEventListener('error',onErr);
@@ -100,13 +105,19 @@ function textAudit(doc,win){
     log('무향은 빈 병의 리본 그림: '+matchesPair('idle','idle'));
     const bc=doc.getElementById('btnCopy'), before=bc.textContent;
     let ct=''; try{ ct=win.EDC_APP.copyText(); }catch(e){ errs.push(e.message); }
-    bc.click(); await sleep(500);
+    // 실제 사용자의 클립보드는 건드리지 않고 복사 호출에 전달된 원문을 검사한다.
+    let copied='';
+    Object.defineProperty(win.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
+    try{ bc.click(); await sleep(50); }finally{ delete win.navigator.clipboard; }
     win.removeEventListener('error',onErr);
-    const ok=bc.offsetParent!==null && errs.length===0 && bc.textContent!==before && ct.includes('수수께끼');
+    const ok=bc.offsetParent!==null && errs.length===0 && bc.textContent!==before &&
+      bc.textContent==='복사됨' && copied===ct && ct.includes('수수께끼');
     log('무향 결과 복사(버튼 보임·오류 0·동작·이름 포함): '+ok+(ok?'':' '+JSON.stringify({vis:bc.offsetParent!==null,errs,btn:bc.textContent,ct:ct.slice(0,40)})));
   }
+  close();
   doc.getElementById('code').value=''; win.EDC_APP.brew(); await sleep(100);
   log('빈 병 처리: '+(doc.getElementById('pName').textContent.includes('비드')&&!vis(doc.getElementById('btnCopy'),win)));
+  close();
   // v1.2 미니 에디터: 콜론 뒤 Enter = 자동 4칸 들여쓰기
   const ta=doc.getElementById('code');
   ta.value='if x:'; ta.focus(); ta.selectionStart=ta.selectionEnd=ta.value.length;
@@ -130,6 +141,7 @@ function textAudit(doc,win){
     const choices=[...doc.querySelectorAll('#ingredients button')];
     let valid=choices.length===win.EDC_NOTES.ACCORDS.length;
     let matching=true;
+    let traced=true;
     const paintings=new Set();
     for(const button of choices){
       open.click();
@@ -137,11 +149,14 @@ function textAudit(doc,win){
       button.click();
       valid=valid && !guide.open && doc.querySelector('.accord b')?.textContent===ingredient;
       const [a,b=a]=win.EDC.compose(ta.value,win.EDC_NOTES).accords;
+      traced=traced && !!win.EDC.analyze(ta.value).evidence[a.key]?.length;
       matching=matching && matchesPair(a.key,b.key);
       const image=win.getComputedStyle(artwork,'::before').backgroundImage;
       if(image.includes('data:image/webp')) paintings.add(image);
+      close();
     }
     log('도감의 각 향료가 해당 예시의 주향 ('+choices.length+'종): '+valid);
+    log('Python 도감 15종에 실제 근거 행이 있음: '+traced);
     log('각 주향의 그림이 고유하고 두 향의 배치가 일치: '+(matching&&paintings.size===choices.length));
     doc.getElementById('restore').click();
     log('연속 시향 후 내 코드 복원: '+(ta.value===draft));
@@ -150,7 +165,40 @@ function textAudit(doc,win){
     doc.getElementById('restore').click();
     log('비우기 후 내 코드 복원: '+(erased&&ta.value===draft));
     ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true,cancelable:true}));
+    finish();
     log('Ctrl+Enter 조향과 카드 저장 버튼: '+(ta.value===draft && doc.querySelector('#pName').textContent===win.EDC.compose(draft,win.EDC_NOTES).name && vis(doc.querySelector('#btnSave'),win)));
+    doc.querySelector('#btnAgain').click();
+    log('편집기로 돌아가기: '+(!R.open && doc.activeElement===ta && ta.value===draft));
+    doc.querySelector('[data-lang="c"]').click();
+    log('C로 전환하면 C 예시와 강조 표시: '+(ta.value.includes('#include') && mirror.textContent===ta.value+'\n' && mirror.querySelector('.comment')?.textContent.includes('첫 향기')));
+    ta.value='int main(void) {';
+    ta.focus(); ta.selectionStart=ta.selectionEnd=ta.value.length;
+    ta.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+    log('C 중괄호 자동 들여쓰기: '+(ta.value==='int main(void) {\n    '));
+    const cDraft='/* hello\n   world */\nputs("<b>hi</b>");';
+    ta.value=cDraft; ta.dispatchEvent(new win.Event('input'));
+    log('C 여러 줄 주석과 태그 이스케이프: '+(mirror.querySelector('.comment')?.textContent==='/* hello\n   world */' && !mirror.querySelector('b')));
+    brewButton.click();
+    finish();
+    log('C 직접 입력 조향과 상세 노트 초기화: '+(R.open && !R.querySelector('details').open && R.scrollTop===0 && doc.querySelector('#pName').textContent===win.EDC.compose(cDraft,win.EDC_NOTES,'c').name));
+    close();
+    const cChoices=[...doc.querySelectorAll('#ingredients button')];
+    const misses=[];
+    for(const button of cChoices){
+      open.click();
+      const ingredient=button.childNodes[1].textContent;
+      button.click();
+      const sample=win.EDC.compose(ta.value,win.EDC_NOTES,'c');
+      if(!R.open || guide.open || doc.querySelector('.accord b')?.textContent!==ingredient ||
+        !sample.features.evidence[sample.accords[0].key]?.length) misses.push(ingredient);
+      close();
+    }
+    log('C 도감 15종 주향 일치: '+(cChoices.length===15 && !misses.length)+' '+misses.join(','));
+    doc.querySelector('[data-lang="python"]').click();
+    const restored=ta.value===draft;
+    doc.querySelector('[data-lang="c"]').click();
+    doc.querySelector('#restore').click();
+    log('언어별 초안과 복원 분리: '+(restored && ta.value===cDraft));
   }
 
   // 글꼴: fonts/의 Pretendard 서브셋 4굵기가 file://에서 실제로 읽히고, 본문이 그 글꼴로 그려진다(설치본·맑은 고딕과 무관)
@@ -176,6 +224,7 @@ function textAudit(doc,win){
     const M=document.getElementById('m'), md=M.contentDocument, mw=M.contentWindow;
     const idleHidden=!vis(md.getElementById('result'),mw);
     md.querySelector('[data-ex="1"]').click(); await sleep(1500);
+    md.querySelector('summary').click();
     const de=md.documentElement, chips=md.querySelectorAll('.note-chip'); if(chips[0]) chips[0].click(); await sleep(100);
     const over=[...md.querySelectorAll('body *')].filter(el=>!el.closest('svg')&&el.getBoundingClientRect().right>de.clientWidth+1).map(el=>el.id||el.className||el.tagName);
     log('390px 조향 전 기록지 숨김: '+idleHidden);
@@ -183,15 +232,252 @@ function textAudit(doc,win){
     const MA=textAudit(md,mw);
     log('390px 대비·글자 크기(최소 '+MA.minFs+'px): '+(MA.low.length===0&&MA.small.length===0)+(MA.low.length||MA.small.length?' '+MA.low.concat(MA.small).slice(0,8).join(' '):''));
   }
-  // 짧은 화면 1366×640(교실 PC 브라우저): 처방전이 화면보다 크면 붙박이 해제 → 조향 버튼에 스크롤로 닿는다
+  // 짧은 화면 1366×640(교실 PC 브라우저)
   {
     const S=document.getElementById('s'), sd=S.contentDocument, sw=S.contentWindow;
     log('1366×640 첫 화면에 조향 버튼 전체 표시: '+(sd.getElementById('btnBrew').getBoundingClientRect().bottom<=sw.innerHeight));
     sd.querySelector('[data-ex="1"]').click(); await sleep(400);
-    const btn=sd.getElementById('btnBrew'), y0=btn.getBoundingClientRect().top+sw.scrollY;
-    sw.scrollTo(0,Math.max(0,y0-200)); await sleep(100);
-    const r=btn.getBoundingClientRect();
-    log('짧은 화면에서도 조향 버튼에 닿음(붙박이 '+sd.querySelector('.left').classList.contains('pinned')+'): '+(r.top>=0&&r.bottom<=sw.innerHeight));
+    const modal=sd.querySelector('#result');
+    modal.scrollTop=modal.scrollHeight;
+    const r=sd.querySelector('#btnAgain').getBoundingClientRect();
+    log('짧은 화면에서도 코드로 돌아가기 버튼에 닿음: '+(r.top>=0&&r.bottom<=sw.innerHeight));
+  }
+  // 편집 중에는 방울과 수위만, 조향을 마치면 라벨과 시향평까지 나온다.
+  {
+    const mini=doc.querySelector('#mini');
+    const drop=()=>mini.querySelector('.bead path')?.getAttribute('stroke');
+    const surface=()=>parseFloat(mini.querySelector('.liq').style.transform.split('(')[1]);
+    const type=async code=>{
+      ta.value=code;
+      ta.setSelectionRange(code.length,code.length);
+      ta.dispatchEvent(new win.Event('input'));
+      await sleep(150);
+    };
+    for(const [lang,comment,output] of [['c','//','printf'],['python','#','print']]){
+      doc.querySelector('[data-lang="'+lang+'"]').click();
+      doc.querySelector('#erase').click();
+      await type(comment);
+      const first=surface();
+      log(lang+' 주석은 분홍 방울: '+(drop()==='#C77B94' && !mini.querySelector('.engraved')));
+      await type(comment+' 봄\n'+output);
+      log(lang+' 출력은 주황 방울과 수위 상승: '+(drop()==='#E8A33D' && surface()<first));
+      if(reduce) log(lang+' 동작 줄이기에서 방울 연출 생략: '+(!mini.getAnimations({subtree:true}).length));
+    }
+    await type('# 봄\nprint(1)');
+    brewButton.click();
+    log('조향 시작 또는 동작 줄이기 즉시 완성: '+(reduce ? R.open :
+      !R.open && brewButton.classList.contains('is-mixing') && !!mini.querySelector('.swirl')));
+    finish();
+    const name=doc.querySelector('#pName').textContent;
+    log('완성된 병에 이름과 번호 새김: '+(R.open && !brewButton.classList.contains('is-mixing') &&
+      mini.querySelector('.engraved').textContent+' '+mini.querySelector('.number').textContent===name));
+    const impression=win.EDC_NOTES.IMPRESSIONS[artwork.dataset.lead];
+    log('시향평과 탑·미들·베이스 노트: '+(doc.querySelector('#pReview').textContent===impression &&
+      [...doc.querySelectorAll('#topNotes small')].map(el=>el.textContent).join('/')==='탑/미들/베이스' &&
+      win.EDC_APP.copyText().includes(impression) && !/\d+%/.test(doc.querySelector('#accords').textContent)));
+    const print=doc.querySelector('#printDialog'), save=doc.querySelector('#btnSave');
+    const dimensions=()=>{const c=print.querySelector('canvas');return c && c.width+'x'+c.height;};
+    save.focus();
+    save.click();
+    for(let i=0;i<30 && !dimensions();i++) await sleep(100);
+    log('기본 PNG는 향수병만: '+(print.open && !doc.querySelector('#withNotes').checked &&
+      print.querySelector('[data-format="basic"]').getAttribute('aria-pressed')==='true' && dimensions()==='2160x2160'));
+    doc.querySelector('#withNotes').click();
+    log('시향평을 담은 세로 PNG: '+(dimensions()==='2160x2700'));
+    print.querySelector('[data-format="exhibit"]').click();
+    log('전시용 PNG는 가로 A4: '+(dimensions()==='3508x2480' && doc.querySelector('#printInfo').textContent.includes('코드')));
+    const PA=textAudit(doc,win);
+    log('미리보기 글자 대비와 크기: '+(!PA.low.length && !PA.small.length));
+    print.querySelector('#scopePanel summary').click();
+    print.querySelector('#hideComments').click();
+    const line=(id,value)=>{
+      const el=print.querySelector(id);
+      el.value=value;
+      el.dispatchEvent(new win.Event('input'));
+    };
+    const original=ta.value;
+    log('전시 원고에서만 주석 가림: '+(!doc.querySelector('#proof').textContent.includes('봄') &&
+      doc.querySelector('#proof .output')?.textContent==='print' && ta.value==='# 봄\nprint(1)'));
+    line('#firstLine',2);
+    line('#lastLine',1);
+    log('범위가 거꾸로일 때 원문이나 이전 캔버스 저장 차단: '+(doc.querySelector('#downloadCard').disabled &&
+      doc.querySelector('#printAll').disabled && !dimensions() && !doc.querySelector('#rangeError').hidden));
+    line('#lastLine',2);
+    log('발췌한 코드의 행 번호와 원고 유지: '+(doc.querySelectorAll('#proof .proof-row').length===1 &&
+      doc.querySelector('#proof .proof-row span').textContent==='2' && ta.value===original));
+    doc.querySelector('#confirmScope').click();
+    await sleep(80);
+    log('발췌 확정 후 A4 미리보기 복귀: '+(dimensions()==='3508x2480' && !doc.querySelector('#downloadCard').disabled));
+    doc.querySelector('#printPreview').click();
+    const zoom=doc.querySelector('#zoomScale');
+    const fit=zoom.textContent;
+    doc.querySelector('#zoomMore').click();
+    log('저장할 그림만 확대하고 원본 크기 유지: '+(doc.querySelector('#loupe').open &&
+      zoom.textContent!==fit && dimensions()==='3508x2480'));
+    doc.querySelector('#loupe header button').click();
+    print.querySelector('header button').click();
+    log('미리보기 닫으면 저장 버튼으로 복귀: '+(!print.open && R.open && doc.activeElement===save));
+    close();
+    doc.querySelector('[data-ex="0"]').click();
+    const note=(sel,key)=>doc.querySelector(sel+' [data-note="'+key+'"]');
+    note('#topNotes','powdery').click();
+    log('시향지에서 빈 줄의 이유 보기: '+(doc.querySelector('#originLine').textContent==='4행' && doc.querySelector('#originText').textContent.includes('빈 줄')));
+    note('#topNotes','citrus').focus();
+    note('#topNotes','citrus').click();
+    log('시향지의 출력 근거와 원문 일치: '+(doc.querySelector('#originLine').textContent==='3행' && doc.querySelector('#originCode').textContent===ta.value.split('\n')[2]));
+    close();
+    const floral=note('#scentLinks','floral');
+    const citrus=note('#scentLinks','citrus');
+    floral.dispatchEvent(new win.PointerEvent('pointerenter',{pointerType:'mouse'}));
+    const y1=doc.querySelector('.marks i')?.offsetTop;
+    log('주석에 포인터를 올리면 1행 강조: '+(y1===16 && doc.querySelector('#sourceHint').textContent.includes('주석 1줄')));
+    floral.dispatchEvent(new win.PointerEvent('pointerleave',{pointerType:'mouse'}));
+    citrus.click();
+    log('출력 향을 누르면 3행 강조: '+(doc.querySelector('.marks i')?.offsetTop===y1+2*parseFloat(win.getComputedStyle(ta).lineHeight) &&
+      doc.querySelector('.syntax .output')?.textContent==='print' && citrus.getAttribute('aria-pressed')==='true'));
+    citrus.click();
+    log('다시 누르면 강조 해제: '+!doc.querySelector('.marks i'));
+  }
+  // 수업에서 쓰는 행 이동, 실험, 교대는 실제 입력기와 같은 순서로 검사한다.
+  {
+    const q=s=>doc.querySelector(s), click=s=>q(s).click();
+    click('[data-ex="1"]');
+    click('#topNotes [data-note=musk]');
+    log('하노이의 두 재귀 호출 모두 추적: '+(q('#traceCount').textContent==='1 / 2' && q('#originLine').textContent==='6행'));
+    click('#nextOrigin');
+    log('다음 근거인 8행: '+(q('#originLine').textContent==='8행' && q('#originCode').textContent===ta.value.split('\n')[7]));
+    click('#prevOrigin'); click('#nextOrigin'); click('#goLine');
+    log('행 번호를 누르면 원고 8행으로 이동: '+(!R.open && doc.activeElement===ta &&
+      ta.value.slice(0,ta.selectionStart).split('\n').length===8));
+    click('[data-ex="0"]');
+    const base=ta.value;
+    const defaultReview=q('#pReview').textContent;
+    const custom='귤 한 조각과 장미 한 송이 🌹';
+    click('#editReview');
+    q('#myReview').value='🇰🇷'.repeat(33);
+    q('#myReview').dispatchEvent(new win.Event('input',{bubbles:true}));
+    log('내 시향평은 이모지 단위로 세고 32자까지 담음: '+(q('#reviewCount').textContent==='33 / 32' && q('#writeReview').disabled));
+    q('#myReview').value=custom;
+    q('#myReview').dispatchEvent(new win.Event('input',{bubbles:true}));
+    click('#writeReview');
+    log('시향평을 바꿔도 코드는 유지하고 복사에 반영: '+(q('#pReview').textContent===custom && win.EDC_APP.copyText().includes(custom) && ta.value===base));
+    click('#editReview');
+    click('#restoreReview');
+    log('원래 한 줄 시향평으로 복귀: '+(q('#pReview').textContent===defaultReview && !win.EDC_APP.copyText().includes(custom)));
+    click('#btnStudy');
+    log('직전 향과 지금 향을 나란히 표시: '+(q('#studyDialog').open && !q('#studyModes').hidden &&
+      doc.querySelectorAll('#studyDialog .still .engraved').length===2));
+    click('[data-study="trial"]'); click('[data-trial="citrus"]');
+    const DA=textAudit(doc,win);
+    log('한 줄 실험은 적용 전까지 원문 유지: '+(q('#differences').textContent.includes('출력 1줄 → 2줄') &&
+      q('#differences').textContent.includes('비중이 줄었어요') && ta.value===base));
+    log('두 향 비교 글자 크기와 대비: '+(!DA.small.length && !DA.low.length));
+    click('#applyTrial');
+    log('선택한 한 줄을 원본에 넣기: '+(!R.open && !q('#studyDialog').open && ta.value===base+'\nprint("Hi!")'));
+    click('#restore');
+    log('한 줄 실험 원고 복원: '+(ta.value===base));
+    click('[data-dialog="gallery"]');
+    log('향수전에는 예시 병 세 개와 직접 만든 향 담기: '+(q('#gallery').open && !q('#ownArt').hidden &&
+      doc.querySelectorAll('#invitation .still svg').length===3));
+    click('#gallery header button');
+    click('footer [data-dialog="handover"]'); click('#keepDesk');
+    log('교대 취소 시 시향과 원고 유지: '+(ta.value===base && !!win.EDC_APP.copyText()));
+    click('footer [data-dialog="handover"]'); click('#newDesk');
+    const next=q('#code');
+    log('교대 시 입력기와 복원 대상 초기화: '+(next!==ta && next.value===base && q('#restore').hidden));
+    log('교대 시 복사와 전시 원고 초기화: '+(!win.EDC_APP.copyText() && !q('#originCode').textContent && !q('#proof').textContent));
+    click('[data-ex="0"]'); click('#btnStudy');
+    log('교대 후에는 이전 학생과 비교하지 않음: '+(q('#studyModes').hidden && !q('#trialKinds').hidden));
+    click('#studyDialog header button'); close();
+    click('[data-dialog="gallery"]');
+    const GA=textAudit(doc,win);
+    log('전시 입구 글자 크기와 대비: '+(!GA.small.length && !GA.low.length));
+    const until=async predicate=>{
+      for(let i=0;i<25 && !predicate();i++) await sleep(60);
+    };
+    click('#exampleArt');
+    await until(()=>q('#wallPreview canvas'));
+    const wall=q('#wallPreview canvas');
+    log('전시 예시 4점과 A4 세로 배치: '+(wall?.width===2480 && wall.height===3508 &&
+      q('#roll').children.length===4 && q('#wallPaging').hidden));
+    const WA=textAudit(doc,win);
+    log('전시 배치 글자 크기와 대비: '+(!WA.small.length && !WA.low.length));
+    click('[data-count="2"]');
+    click('#wallNext');
+    log('두 점씩 나누고 두 번째 장 보기: '+(q('#wallCount').textContent==='2 / 2' && q('#wallNext').disabled));
+    const alias=q('#roll li:first-child input');
+    alias.value='오월';
+    alias.dispatchEvent(new win.Event('input'));
+    click('#roll li:first-child .down');
+    log('순서 이동 시 별칭도 함께 이동: '+(q('#roll li:nth-child(2) input').value==='오월'));
+    click('#roll li:nth-child(2) .remove');
+    click('#undoArt');
+    log('제외한 작품과 별칭을 복원: '+(q('#roll').children.length===4 && q('#roll li:nth-child(2) input').value==='오월'));
+    click('#present');
+    click('#showNext');
+    await until(()=>q('#projection canvas'));
+    log('한 점씩 보기와 작품 넘기기: '+(q('#showArt').open && !!q('#projection canvas') && q('#showCaption').textContent.includes('오월')));
+    click('#showArt header button');
+    click('#clearArt');
+    log('전시 비우기와 되돌리기 제공: '+(!q('#invitation').hidden && !q('#undoArt').hidden && !q('#wallPreview canvas')));
+    click('#gallery header button');
+  }
+
+  /* v2.0 문향 */
+  {
+    const q=s=>doc.querySelector(s), click=s=>q(s).click();
+    const stage=q('#recital'), field=q('#code');
+    const Song=win.eval('Recital'), Riddle=win.eval('Blind');   // 최상위 const라 window에 붙지 않는다
+    const until=async(test,ms=9000)=>{ for(let n=0;n<ms/50&&!test();n++) await sleep(50); return test(); };
+    const type=text=>{ field.value=text; field.dispatchEvent(new win.Event('input')); };
+    type('   ');
+    log('빈 코드에서는 향 듣기 잠금: '+q('#btnHear').disabled);
+    type('for i in range(2):\n    print("봄 <b>")\n\n# 끝');
+    click('#btnHear');
+    log('향 듣기로 무대와 여는 병 표시: '+(stage.open && stage.dataset.scene==='opening' && !!q('#openingBottle svg') && !!q('#water canvas')));
+    log('동작 줄이기이거나 그래픽 장치가 없으면 얼룩으로 칠함('+Song.state.kind+'): '+(reduce?Song.state.kind==='stain':['water','stain'].includes(Song.state.kind)));
+    const second=await until(()=>Song.state.shown===2);
+    log('반복문 몸통의 두 번째 후렴에서 2행으로 돌아옴: '+(second && q('#listing .now span').textContent==='2' && q('#refrain').textContent.startsWith('후렴 2 / 2')));
+    log('코드 속 태그를 글자로 표시: '+(!q('#listing b') && q('#listing').textContent.includes('<b>')));
+    const RA=textAudit(doc,win);
+    log('무대 글자 크기와 대비(최소 '+RA.minFs+'px): '+(!RA.small.length && !RA.low.length)+' '+RA.small.concat(RA.low).slice(0,5).join(' '));
+    click('#pauseSong');
+    const held=Song.state.t;
+    await sleep(300);
+    log('잠깐 멈추면 악보도 멈춤: '+(Song.state.t===held && q('#pauseSong').getAttribute('aria-pressed')==='true'));
+    click('#pauseSong');
+    log('연주가 끝나면 시와 저장 버튼: '+(await until(()=>Song.state.ended,30000) && !q('#afterglow').hidden && q('#reading').hidden &&
+      q('#poem').children.length===4 && q('#poem li:nth-child(3) code').textContent==='〈빈 줄〉'));
+    const EA=textAudit(doc,win);
+    log('시 화면 글자 크기와 대비: '+(!EA.small.length && !EA.low.length)+' '+EA.small.concat(EA.low).slice(0,5).join(' '));
+    const cardImage=await Song.buildPostcard();
+    log('엽서는 2160×2700: '+(cardImage.width===2160 && cardImage.height===2700));
+    click('#recital header button');
+    await sleep(50);
+    log('무대를 닫으면 시와 원고를 비움: '+(!stage.open && !q('#poem').textContent && !q('#listing').textContent && !q('#water canvas')));
+
+    click('nav .blind-entry');
+    const cards=[...doc.querySelectorAll('#riddleCodes button')];
+    log('블라인드 시향의 세 보기: '+(stage.open && cards.length===3 && q('#riddleTell').hidden && q('#reading').hidden));
+    cards.find(b=>b.dataset.code==='1').click();
+    log('고른 뒤 처음 들은 노래와 까닭: '+(!q('#riddleTell').hidden && !!q('#riddleCodes .answer[data-code="0"]') && !/틀|오답|점수/.test(q('#riddle').textContent) && doc.activeElement===q('#riddleNext')));
+    const BA=textAudit(doc,win);
+    log('블라인드 시향 글자 크기와 대비: '+(!BA.small.length && !BA.low.length)+' '+BA.small.concat(BA.low).slice(0,5).join(' '));
+    cards.find(b=>b.dataset.code==='2').click();
+    log('다른 코드도 들어 보기: '+(q('#riddleCodes .playing').dataset.code==='2' && q('#titleCard b').textContent.includes('노래')));
+    click('#riddleNext');
+    log('다음 문항으로 넘어가며 해설을 접음: '+(Riddle.state.round===1 && q('#riddleTell').hidden && q('#recitalLength').textContent==='2 / 5'));
+    click('#recital header button');
+    await sleep(50);
+    log('닫으면 들어온 버튼으로 복귀: '+(!stage.open && q('#riddle').hidden && doc.activeElement===q('nav .blind-entry')));
+
+    const mdoc=document.getElementById('m').contentDocument, mwin=document.getElementById('m').contentWindow;
+    if(mdoc.getElementById('result').open) mdoc.getElementById('result').close();
+    mdoc.getElementById('btnHear').click();
+    await until(()=>mwin.eval("Recital").state.shown>=0);
+    const ms=mdoc.getElementById('recital');
+    log('390px 무대 가로 넘침 없음과 글자 크기: '+(ms.scrollWidth<=ms.clientWidth && !textAudit(mdoc,mwin).small.length));
+    ms.querySelector('header button').click();
   }
   log('DONE');
  }catch(e){ log('ERR '+e.message); }

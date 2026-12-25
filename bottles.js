@@ -27,11 +27,22 @@ const Flacon = (() => {
     return 'b';
   }
 
-  function draw(box, p = {}, miniature = false) {
+  // 여러 병을 나란히 놓아도 유리·액체의 SVG 참조가 서로 섞이지 않는다.
+  let serial=0;
+  function draw(box, p = {}, miniature = false, motion = {}) {
+    const [lead,second=lead]=p.accords||[];
+    const frame=box.parentElement;
+    if(frame?.classList.contains('still')){
+      frame.dataset.lead=lead?.key||'idle';
+      frame.dataset.second=second?.key||'idle';
+    }
     const kind = shapeFor(p.accords);
     const { body, inside, base, top, neck, label, cap } = shapes[kind];
     const { c1, c2, fill } = p.bottle || { c1:'#d5e3e1', c2:'#c3d6d3', fill:0 };
-    const prefix = miniature ? 'cover-' : 'edc-' + kind + '-';
+    // 시향지와 방울의 기준색은 유지하고 유리 안에서 빛을 받는 두 향만 맑게 한다.
+    const tint=color=>({floral:'#F181A4',citrus:'#FFAA32'})[p.accords?.find(a=>a.color===color)?.key]||color;
+    const isResult=box.id==='bottleBox';
+    const prefix = miniature ? 'cover-' : isResult ? 'edc-' + kind + '-' : 'sample-' + (++serial) + '-';
     const paint = name => 'url(#' + prefix + name + ')';
     const gradient = (id, stops, attrs = '') => `
       <linearGradient id="${prefix + id}" ${attrs}>
@@ -48,7 +59,9 @@ const Flacon = (() => {
         ${gradient('cap',lacquer)}
         ${gradient('inner',[[0,'#33635e',.55],[4,'#d4fff3',.6],[12,'#96c5bd',.52],[33,'white',.65],[64,'#edfdf9',.24],[92,'#8cb3ae',.6],[99,'#284634',.55],[100,'white',.9]])}
         ${gradient('heel',[[0,'white',.4],[19,'#183631',.78],[34,'white',.85],[55,'#267267',.48],[63,'white',.95],[80,'#152a26',.87],[90,'#cee4d7',.5],[100,'#183532',.8]],'x2="0" y2="1"')}
-        ${gradient('liquid',[[0,c1],[34,c1],[89,c2]],'x2=".4" y2="1"')}
+        ${gradient('liquid',[[0,tint(c1)],[34,tint(c1)],[89,tint(c2)]],'x2=".4" y2="1"')}
+        ${gradient('light',[[0,'white',.38],[35,'white',0]],'x2="0" y2="1"')}
+        ${gradient('bead',[[0,'white'],[22,motion.drop||c1],[74,motion.drop||c1],[100,'#724329']],'x2="1" y2=".4"')}
         ${gradient('shine',[[0,'#1a231e',.68],[6,'#fffcda',.52],[13,'#241900',.25],[29,'#fffdf0',.43],[56,'white',.06],[78,'#ffecaa',.12],[94,'#191717',.4],[100,'white',.77]])}
         ${gradient('paper',[[0,'#ede7d9'],[15,'#fffef9'],[75,'#fcfaf2'],[100,'#e7e3d7']])}
         <pattern id="${prefix}ribs" width="2.6" height="4" patternUnits="userSpaceOnUse">
@@ -73,7 +86,13 @@ const Flacon = (() => {
           <path d="M100 64 C95 128 123 162 137 225" stroke="white" fill="none" opacity=".65"/>
           <g class="liq ${prefix}rise" style="transform:translateY(${base+6}px)">
             <rect width="200" height="${base-top}" fill="${paint('liquid')}"/>
+            ${motion.mix?`<g class="swirl">
+              <path d="M-45 90 Q6 -5 93 58T250 62V200H-45Z" fill="${c2}"/>
+              <path d="M-36 82Q3 -5 112 70T235 42" fill="none" stroke="${c1}" stroke-width="23"/>
+              <path d="M-36 77Q3 -6 112 66T235 37" fill="none" stroke="#fffadc" stroke-width="4" opacity=".55"/>
+            </g>`:''}
             <rect width="200" height="170" fill="${paint('shine')}"/>
+            <rect width="200" height="${base-top}" fill="${paint('light')}"/>
             <ellipse cx="100" rx="89" ry="3.8" fill="${c1}" stroke="${c2}" stroke-width="1.2"/>
             <ellipse cx="100" cy="-.6" rx="83" ry="2.7" fill="#fffbde" opacity=".56"/>
           </g>
@@ -92,27 +111,77 @@ const Flacon = (() => {
       <g transform="translate(100 ${neck})">
         <rect x="-22" y="47" width="44" height="26" rx="3" fill="${paint('gold')}" stroke="#675239" stroke-width=".7"/>
         <rect x="-24" y="65" width="48" height="6" rx="1.5" fill="${paint('gold')}" stroke="#866334" stroke-width=".65"/>
-        <g transform="rotate(${kind==='c'?-9:0})">
+        <ellipse cx="0" cy="49" rx="21" ry="3" fill="#704827" stroke="#f9d996"/>
+        <g class="stopper"><g transform="rotate(${kind==='c'?-9:0})">
           <rect x="-${cap}" y="9" width="${2*cap}" height="45" rx="5" fill="${paint('cap')}" stroke="#061c19"/>
           <rect x="-${cap}" y="11" width="${2*cap}" height="40" rx="3" fill="${paint('ribs')}"/>
           <ellipse cy="11" rx="${cap-1}" ry="3" fill="#10312f" stroke="#41615c" stroke-width=".65"/>
           <rect x="-${cap}" y="49" width="${2*cap}" height="2.4" fill="${paint('gold')}"/>
-        </g>
+        </g></g>
       </g>
-      <g transform="translate(100 ${label})" text-anchor="middle" font-family="Georgia,serif" fill="#112e2c">
+      ${motion.drop?`<g class="bead" opacity="0">
+        <path d="M100 -18 C99 -11 90 -4 90 2 A10 10 0 1 0 110 2 C110 -4 101 -11 100 -18" fill="${paint('bead')}" stroke="${motion.drop}"/>
+        <ellipse cx="96" cy="0" rx="2" ry="3.4" fill="white" opacity=".84"/>
+      </g>`:''}
+      <g transform="translate(100 ${label})" text-anchor="middle" font-family="Georgia,serif" fill="#493A2C">
         <rect x="-43" y="-34" width="87" height="72" fill="#1b302d" opacity=".22"/>
         <rect x="-43" y="-36" width="86" height="72" fill="${paint('paper')}"/>
         <rect x="-40" y="-33" width="80" height="66" fill="none" stroke="#967440" stroke-width=".6"/>
         <use href="#bloom" x="-8" y="-29" width="16" height="16" color="#926e39"/>
-        <text y="2" font-size="12" letter-spacing="1.5">EAU <tspan font-size="10" letter-spacing="0" font-style="italic">de</tspan></text>
-        <text y="16" font-size="15" letter-spacing="2">CODE</text>
-        <text y="28" font-size="8.5" ${miniature?'':'id="bottleNo"'}>No.${p.seed===undefined?0:p.seed%99+1}</text>
+        ${p.bottle&&!motion.draft?`<text y="-3" font-size="8" letter-spacing=".7">EAU de CODE</text>
+          <text class="engraved" y="13" font-family="Batang,AppleMyungjo,serif" font-weight="bold"></text>`:
+          `<text y="2" font-size="12" letter-spacing="1.5">EAU <tspan font-size="10" letter-spacing="0" font-style="italic">de</tspan></text>
+           <text y="16" font-size="15" letter-spacing="2">CODE</text>`}
+        <text y="27" font-size="9" class="number" ${isResult?'id="bottleNo"':''}>${motion.draft?'':('No.'+(p.seed===undefined?0:p.seed%99+1))}</text>
       </g>
     </svg>`;
+    if(lead){
+      const pair=lead===second ? lead.name : lead.name+'·'+second.name;
+      box.querySelector('svg').setAttribute('aria-label',pair+' 그림이 둘러싼 향수병');
+    }
+    const engraving=box.querySelector('.engraved');
+    if(engraving){
+      const name=p.name.replace(/ No\.\d+$/,'');
+      engraving.textContent=name;
+      engraving.setAttribute('font-size',Math.min(11,71/name.length));
+    }
     if (fill) {
       const liquid = box.querySelector('.liq');
-      liquid.getBoundingClientRect();
-      liquid.style.transform = 'translateY(' + (base - (base-top)*fill) + 'px)';
+      const level=f=>base-(base-top)*f;
+      const translate=y=>'translateY('+y+'px)';
+      liquid.style.transform=translate(level(fill));
+      if(!miniature || motion.quiet) return;
+      const animate=(selector,frames,ms,delay=0,easing='ease-out')=>
+        box.querySelector(selector).animate(frames,{duration:ms,delay,easing,fill:'backwards'});
+      if(motion.drop){
+        animate('.stopper',[
+          {opacity:1,transform:'none'}, {offset:.17,opacity:0,transform:translate(-36)},
+          {offset:.8,opacity:0,transform:translate(-36)}, {opacity:1,transform:'none'}
+        ],860);
+        animate('.bead',[
+          {transform:translate(-54),opacity:0},{offset:.18,transform:translate(-35),opacity:1},
+          {offset:.88,transform:translate(level(fill)-14),opacity:1},
+          {transform:translate(level(fill)),opacity:0}
+        ],570,90,'ease-in');
+      }
+      if(motion.mix || motion.draft){
+        const y=level(fill);
+        animate('.liq',[
+          {transform:translate(level(motion.from||0))},
+          {transform:translate(y-3)+' rotate(-2deg)',offset:.64},
+          {transform:translate(y+1)+' rotate(1deg)',offset:.85},
+          {transform:translate(y)}
+        ],motion.mix?1320:320,motion.drop?470:0);
+      }
+      if(motion.mix){
+        animate('.swirl',[
+          {opacity:.95,transform:'translate(-60px,-8px)'},
+          {opacity:.85,transform:'translate(20px,-38px)'},
+          {opacity:0,transform:'translate(-48px,-6px)'}
+        ],1360);
+        box.querySelector('.swirl').style.opacity=0;
+        for(const element of ['.engraved','.number']) animate(element,[{opacity:0},{opacity:1}],420,1210);
+      }
     }
   }
   return { draw };
