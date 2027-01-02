@@ -142,6 +142,7 @@ function textAudit(doc,win){
     let valid=choices.length===win.EDC_NOTES.ACCORDS.length;
     let matching=true;
     let traced=true;
+    const streets=new Set();
     const paintings=new Set();
     for(const button of choices){
       open.click();
@@ -153,10 +154,12 @@ function textAudit(doc,win){
       matching=matching && matchesPair(a.key,b.key);
       const image=win.getComputedStyle(artwork,'::before').backgroundImage;
       if(image.includes('data:image/webp')) paintings.add(image);
+      streets.add(doc.getElementById('street').textContent);
       close();
     }
     log('도감의 각 향료가 해당 예시의 주향 ('+choices.length+'종): '+valid);
     log('Python 도감 15종에 실제 근거 행이 있음: '+traced);
+    log('향 15종의 거리 이름이 모두 있고 서로 다름: '+(streets.size===15&&!streets.has('')));
     log('각 주향의 그림이 고유하고 두 향의 배치가 일치: '+(matching&&paintings.size===choices.length));
     doc.getElementById('restore').click();
     log('연속 시향 후 내 코드 복원: '+(ta.value===draft));
@@ -199,6 +202,20 @@ function textAudit(doc,win){
     doc.querySelector('[data-lang="c"]').click();
     doc.querySelector('#restore').click();
     log('언어별 초안과 복원 분리: '+(restored && ta.value===cDraft));
+    open.click();
+    const list=doc.getElementById('ingredients'), shelf=key=>doc.querySelector('[data-guide="'+key+'"]');
+    const opened=shelf('c').getAttribute('aria-pressed')==='true' && list.textContent.includes('printf(');
+    shelf('python').click();
+    const browsed=shelf('python').getAttribute('aria-pressed')==='true' && list.textContent.includes('import numpy') &&
+      !list.textContent.includes('printf(') && ta.value===cDraft && doc.querySelector('[data-lang="c"]').getAttribute('aria-pressed')==='true';
+    log('C 편집 중 도감에서 Python 향료 구경, 편집기는 그대로: '+(opened && browsed && vis(shelf('python'),win)));
+    list.querySelector('button').click();
+    const moved=R.open && !guide.open && doc.querySelector('[data-lang="python"]').getAttribute('aria-pressed')==='true' && ta.value.startsWith('print(');
+    close();
+    doc.querySelector('#restore').click();
+    const kept=ta.value===draft;
+    doc.querySelector('[data-lang="c"]').click();
+    log('도감에서 다른 언어의 향료를 고르면 편집기도 전환, 두 초안 보존: '+(moved && kept && ta.value===cDraft));
   }
 
   // 글꼴: fonts/의 Pretendard 서브셋 4굵기가 file://에서 실제로 읽히고, 본문이 그 글꼴로 그려진다(설치본·맑은 고딕과 무관)
@@ -226,8 +243,18 @@ function textAudit(doc,win){
     md.querySelector('[data-ex="1"]').click(); await sleep(1500);
     md.querySelector('summary').click();
     const de=md.documentElement, chips=md.querySelectorAll('.note-chip'); if(chips[0]) chips[0].click(); await sleep(100);
-    const over=[...md.querySelectorAll('body *')].filter(el=>!el.closest('svg')&&el.getBoundingClientRect().right>de.clientWidth+1).map(el=>el.id||el.className||el.tagName);
+    const over=[...md.querySelectorAll('body *')].filter(el=>!el.closest('svg,.bojagi')&&el.getBoundingClientRect().right>de.clientWidth+1).map(el=>el.id||el.className||el.tagName);
     log('390px 조향 전 기록지 숨김: '+idleHidden);
+    {
+      const r=md.getElementById('result'), W=mw.eval('Wrapping'), still=r.querySelector('.still');
+      const fits=()=>r.scrollWidth<=r.clientWidth;
+      const during=fits(); W.skip(); await sleep(50);
+      log('보자기가 움직일 때와 내려앉은 뒤 결과 창이 옆으로 밀리지 않음: '+(during&&fits()));
+      const mat=still.querySelector('.cloth').getBoundingClientRect(), box=still.getBoundingClientRect();
+      log('풀린 보자기는 그림 아래 4분의 1 안에만 놓이고 앞단이 잘리지 않음: '+(mat.top>=box.top+box.height*.75&&mat.bottom<=box.bottom+9)+' 아래 '+Math.round(mat.bottom-box.bottom)+'px '+((mat.top-box.top)/box.height).toFixed(2));
+      log('보자기는 하나, 병과 꽃은 드러남: '+(still.querySelectorAll('.bojagi').length===1&&!still.classList.contains('hiding')&&!still.querySelector('.wrapped')));
+      log('주소판의 번지와 거리: '+(md.getElementById('originLine').textContent==='6행'&&md.getElementById('street').textContent==='Passage de la Récursion'));
+    }
     log('390px 결과 가로 넘침 없음(scrollWidth '+de.scrollWidth+' / '+de.clientWidth+'): '+(de.scrollWidth<=de.clientWidth&&over.length===0)+(over.length?' '+over.slice(0,8).join(' '):''));
     const MA=textAudit(md,mw);
     log('390px 대비·글자 크기(최소 '+MA.minFs+'px): '+(MA.low.length===0&&MA.small.length===0)+(MA.low.length||MA.small.length?' '+MA.low.concat(MA.small).slice(0,8).join(' '):''));
@@ -386,6 +413,7 @@ function textAudit(doc,win){
     const next=q('#code');
     log('교대 시 입력기와 복원 대상 초기화: '+(next!==ta && next.value===base && q('#restore').hidden));
     log('교대 시 복사와 전시 원고 초기화: '+(!win.EDC_APP.copyText() && !q('#originCode').textContent && !q('#proof').textContent));
+    log('교대 시 앞 학생의 보자기와 주소도 비움: '+(!q('.bojagi') && !q('#street').textContent));
     click('[data-ex="0"]'); click('#btnStudy');
     log('교대 후에는 이전 학생과 비교하지 않음: '+(q('#studyModes').hidden && !q('#trialKinds').hidden));
     click('#studyDialog header button'); close();
@@ -453,7 +481,7 @@ function textAudit(doc,win){
     const cardImage=await Song.buildPostcard();
     log('엽서는 2160×2700: '+(cardImage.width===2160 && cardImage.height===2700));
     click('#recital header button');
-    await sleep(50);
+    await until(()=>!q('#poem').textContent,2000);
     log('무대를 닫으면 시와 원고를 비움: '+(!stage.open && !q('#poem').textContent && !q('#listing').textContent && !q('#water canvas')));
 
     click('nav .blind-entry');

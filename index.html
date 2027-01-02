@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="classroom.css">
 <link rel="stylesheet" href="recital.css">
 <link rel="stylesheet" href="botanicals.css">
+<link rel="stylesheet" href="wrapping.css">
 </head>
 <body>
 <svg class="symbols" width="0" height="0" aria-hidden="true">
@@ -150,7 +151,7 @@
           </div>
         </div>
         <div class="trace" aria-live="polite" aria-atomic="true">
-          <button id="goLine" title="편집기에서 이 줄 보기"><span id="originLine"></span><svg class="icon" aria-hidden="true"><use href="#go"/></svg></button>
+          <button id="goLine" title="편집기에서 이 줄 보기"><span id="originLine"></span><span id="street" lang="fr"></span><svg class="icon" aria-hidden="true"><use href="#go"/></svg></button>
           <code id="originCode"></code>
         </div>
       </div>
@@ -422,6 +423,10 @@
 <dialog id="guide" aria-labelledby="guideTitle">
   <header><h2 id="guideTitle">향료 도감</h2><button aria-label="닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></header>
   <p>향료를 고르면 그 향을 내는 짧은 코드로 시향할 수 있어요.</p>
+  <div class="languages" id="guideLanguages" role="group" aria-label="도감의 코드 언어">
+    <button data-guide="python" aria-pressed="true">Python</button>
+    <button data-guide="c" aria-pressed="false">C</button>
+  </div>
   <div id="ingredients"></div>
 </dialog>
 <dialog id="helpBox" aria-labelledby="helpTitle">
@@ -441,6 +446,9 @@
   <p>‘블라인드 시향’에서는 코드를 가린 노래를 듣고 세 코드 가운데 하나를 골라요.</p>
   <h3>병을 둘러싼 그림 읽기</h3>
   <p>왼쪽 그림은 가장 진한 향, 오른쪽 그림은 두 번째 향이에요. 향이 하나라면 양쪽 모두 그 향을 그려요. 빈 병과 무향에는 금빛 리본이 남습니다.</p>
+  <h3>보자기와 파리 주소판 읽기</h3>
+  <p>병을 싸고 있던 보자기는 내 코드로 지은 조각보예요. 조각 한 줄이 코드 한 행이고, 색은 그 행의 향, 왼쪽 여백은 들여쓰기예요. 긴 코드는 앞 24행까지 담아요. 포장이 풀리는 동안 그림을 누르면 바로 펼쳐져요.</p>
+  <p>파란 주소판은 그 향이 사는 파리의 상상 속 주소예요. 번지수가 코드의 행 번호예요. 재귀는 Passage de la Récursion(재귀 골목), 출력은 Place de l’Affichage(출력 광장), 주석은 Quai des Commentaires(주석 강변)에 살아요.</p>
   <h3>편집기 단축키</h3>
   <p>Tab은 네 칸 들여쓰기예요. Python의 콜론이나 C의 여는 중괄호 뒤에서 Enter를 누르면 자동으로 들여써요. Esc 다음 Tab으로 입력창을 벗어나고, Ctrl 또는 ⌘와 Enter를 함께 누르면 바로 조향해요.</p>
   <h3>교실에 걸어 두는 시향지</h3>
@@ -469,6 +477,7 @@
 <script src="ink.js"></script>
 <script src="recital.js"></script>
 <script src="blind.js"></script>
+<script src="wrapping.js"></script>
 <script src="workbench.js"></script>
 </body>
 </html>

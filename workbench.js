@@ -189,28 +189,35 @@ all('[data-dialog]').forEach(button=>button.onclick=()=>{
   const dialog=document.getElementById(button.dataset.dialog);
   dialog.showModal();
   dialog.scrollTop=0;
+  if(dialog.id==='guide') renderGuide();
   if(dialog.id==='gallery') Gallery.open(last);
 });
 all('dialog').forEach(dialog=>{
   dialog.querySelector('header button').onclick=()=>dialog.close();
 });
-function renderGuide(){
+// 도감은 두 언어를 오가며 구경할 수 있다. 편집기의 언어는 향료를 고를 때만 따라 바뀐다.
+function renderGuide(shown=language){
   $('#ingredients').replaceChildren();
-  $('#guideTitle').textContent='향료 도감 · '+(language==='c'?'C':'Python');
+  all('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.guide===shown));
   for(const [layer,title] of Object.entries(TAG)){
     const heading=document.createElement('h3');
     heading.textContent=title;
     $('#ingredients').append(heading);
     for(const a of EDC_NOTES.ACCORDS.filter(a=>a.layer===layer)){
-      const snippet=samples[language][a.key];
+      const snippet=samples[shown][a.key];
       if(!snippet) continue;
       const button=document.createElement('button');
-      button.innerHTML=`<span class="dot" style="--c:${a.color}"></span>${esc(a.name)}<code>${esc(clues[language][a.key]||snippet.split('\n')[0])}</code>`;
-      button.onclick=()=>{ $('#guide').close(); trySample(snippet); };
+      button.innerHTML=`<span class="dot" style="--c:${a.color}"></span>${esc(a.name)}<code>${esc(clues[shown][a.key]||snippet.split('\n')[0])}</code>`;
+      button.onclick=()=>{
+        $('#guide').close();
+        if(shown!==language) selectLanguage(shown);
+        trySample(snippet);
+      };
       $('#ingredients').append(button);
     }
   }
 }
+all('[data-guide]').forEach(b=>b.onclick=()=>renderGuide(b.dataset.guide));
 
 // 노트의 근거는 엔진에서 받은 실제 행 번호다. 빈 줄도 한 행으로 표시한다.
 const links=$('#scentLinks'), marks=$('.marks'), hint=$('#sourceHint');
@@ -288,6 +295,7 @@ function showOrigin(note,rows,index=0){
   $('#traceNav').hidden=rows.length<2;
   $('#traceCount').textContent=(index+1)+' / '+rows.length;
   $('#originLine').textContent=line+'행';
+  Wrapping.address(note,line);
   $('#goLine').setAttribute('aria-label','편집기에서 '+line+'행 보기');
   $('#originCode').textContent=text.trim()?text:'〈빈 줄〉';
   $('#originCode').scrollLeft=0;
@@ -505,11 +513,13 @@ function brew(p=EDC.compose(ta.value,EDC_NOTES,language)){
   $('#pReview').textContent=p.bottle?impression:p.review;
   $('#editReview').hidden=!p.bottle;
   $('#longReview').textContent=p.review;
+  Wrapping.read(p,lastSource);
   renderNotes(p);
   // 모달이 열린 뒤에 그려야 유리병 안의 수위 전환이 보인다.
   R.showModal();
   R.scrollTop=0;
   frameBottle(p);
+  Wrapping.show(p);
   if(p.empty||p.unscented){
     $('#accords').replaceChildren();
     $('#pyramid').replaceChildren();
@@ -669,6 +679,7 @@ $('#newDesk').onclick=()=>{
   delete drafts.c;
   delete drafts.python;
   language=saved=last=lastSource=origin=beforeTrial=null;
+  Wrapping.clear();
   // 교대 전 입력기의 브라우저 실행 취소·다시 실행 이력도 다음 자리로 건너가지 않는다.
   resize?.unobserve(ta);
   ta.value='';
